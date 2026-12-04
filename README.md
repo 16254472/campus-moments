@@ -1,9 +1,9 @@
-# 拾尽校园事
+# campus-moments · 拾尽校园事
 
 > 一个本地优先的校园日常体验 App。  
 > 先告诉你此刻在哪儿、还有多少时间，再用顺手的交互和好看的样子，陪你把今天过完。
 
-**v1.00** · 单文件网页 · 安卓 APK · 无账号 · 无广告 · 数据只在本机
+**campus-moments** · **v1.00** · 单文件网页 · 安卓 APK · 无账号 · 无广告 · 数据只在本机
 
 <p align="center">
   <img src="docs/screenshots-v1.00/01-今日.png" width="170" alt="此刻">
