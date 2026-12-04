@@ -8,16 +8,21 @@
   :root{--ink:#1E1A15;--gray:#6E655B;--line:#E6E1D7;--paper:#FAF8F3;--acc:#FF5A2D}
   *{box-sizing:border-box}
   body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
-  main{max-width:760px;margin:0 auto;padding:44px 22px 72px}
+  main{max-width:780px;margin:0 auto;padding:44px 22px 72px}
   h1{font-size:30px;line-height:1.3;margin:0 0 6px}
-  h2{font-size:19px;margin:34px 0 10px}
+  h2{font-size:20px;margin:34px 0 10px}
+  h3{font-size:17px;margin:22px 0 8px}
   p,li{color:var(--gray)}
   strong{color:var(--ink)}
-  .meta{font-size:13px;color:#8E8479;margin-bottom:28px}
+  .meta{font-size:13px;color:#8E8479;margin-bottom:26px}
   .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:18px 0}
   a{color:var(--acc);text-decoration:none}
-  hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+  code{background:#F1ECE3;border-radius:4px;padding:1px 5px;font-size:13px;color:#5F554B}
+  pre{background:#F1ECE3;border-radius:10px;padding:12px 14px;overflow:auto;font-size:13px;color:#4E453C}
+  hr{border:0;border-top:1px solid var(--line);margin:30px 0}
   .small{font-size:13px;color:#968C81}
+  .toc{font-size:14px;line-height:2;columns:2;column-gap:28px}
+  @media(max-width:560px){.toc{columns:1}}
 </style>
 </head>
 <body>
@@ -26,62 +31,165 @@
   <div class="meta">项目名：campus-moments　|　生效日期：2026-12-04　|　版本：1.00</div>
 
   <div class="card">
-    <strong>一句话：</strong>App 本身不收集、不上传你的课表、地图和笔记；只有你主动打开 AI 直连并发送内容时，内容才会发给你选择的服务商。
+    <strong>摘要：</strong>App 本身不设账号、不建服务器、不接广告、不接统计 SDK，课表、地图、笔记、聊天记录和 AI Key 默认只保存在你的设备上。只有你在 AI 助手里主动发送内容，并且已经开启 AI 直连时，相关内容才会发送给你自己填写的第三方 AI 服务商。
   </div>
 
-  <h2>1. App 会保存什么</h2>
-  <p>以下数据保存在你设备上的浏览器 / App 本地存储中：</p>
+  <div class="toc">
+    <a href="#s1">1. 我们是谁</a><br>
+    <a href="#s2">2. 本政策覆盖什么</a><br>
+    <a href="#s3">3. App 在本机保存什么</a><br>
+    <a href="#s4">4. 图片、文件和拍照</a><br>
+    <a href="#s5">5. App 调用哪些权限</a><br>
+    <a href="#s6">6. AI 直连与第三方共享</a><br>
+    <a href="#s7">7. 数据存储地点与期限</a><br>
+    <a href="#s8">8. 你的权利</a><br>
+    <a href="#s9">9. 未成年人</a><br>
+    <a href="#s10">10. 数据安全</a><br>
+    <a href="#s11">11. 政策更新</a><br>
+    <a href="#s12">12. 联系我们</a>
+  </div>
+
+  <h2 id="s1">1. 我们是谁</h2>
+  <p>本政策适用于「拾尽校园事」（项目名：<strong>campus-moments</strong>）的 HarmonyOS、Android、Web 和 PWA 版本。</p>
+  <p>本项目为独立开发的校园工具，不以收集个人信息为目的。开发者联系方式见本政策第 12 节。</p>
+
+  <h2 id="s2">2. 本政策覆盖什么</h2>
+  <p>本政策说明：</p>
   <ul>
-    <li>课表、作息时间、学期设置</li>
-    <li>校园地图与当前位置</li>
-    <li>课堂笔记及图片</li>
-    <li>任务、日志、统计</li>
-    <li>主题、界面设置</li>
-    <li>AI 服务商地址、模型名、API Key</li>
+    <li>App 会在本机保存哪些数据</li>
+    <li>你主动使用 AI 时，哪些内容会离开设备</li>
+    <li>App 会调用哪些系统权限</li>
+    <li>你如何查看、导出、删除自己的数据</li>
+    <li>你如何撤回 AI 授权</li>
+  </ul>
+
+  <h2 id="s3">3. App 在本机保存什么</h2>
+  <p>以下数据保存在你的设备本地：</p>
+  <ul>
+    <li>课表、课程名称、时间、教室、教师、周次、单双周设置</li>
+    <li>作息时间、学期设置</li>
+    <li>校园地图：点位、楼栋、连路、比例尺、当前位置</li>
+    <li>课堂笔记：标题、正文、学科、图片</li>
+    <li>课前提醒设置、任务、日志、统计</li>
+    <li>主题、字体、界面设置</li>
+    <li>AI 服务商地址、模型名称、API Key</li>
     <li>AI 聊天记录</li>
   </ul>
-  <p>网页版使用的本地存储键为 <code>kejian.blank.v1</code>。卸载 App、清除站点数据或在设置中「清空本地数据」即删除。</p>
+  <p>网页版使用浏览器 localStorage 保存，键名为 <code>kejian.blank.v1</code>。Android / HarmonyOS 壳使用 WebView 的本地存储。</p>
+  <p>这些数据不会上传到开发者服务器。卸载 App、清除站点数据或在设置中「清空本地数据」即删除。</p>
 
-  <h2>2. App 不会做什么</h2>
+  <h2 id="s4">4. 图片、文件和拍照</h2>
+  <p>在 AI 聊天、课堂笔记、课表导入、校园地图生成中，你可以主动选择图片或文件。</p>
+  <p>处理方式：</p>
+  <ol>
+    <li>点击「图片」「文件」「拍照」后，由系统文件选择器或系统相机选择器让你选择内容</li>
+    <li>App 只读取你本次选中的文件，用于预览、笔记保存或 AI 识别</li>
+    <li>笔记中的图片会保存到本机</li>
+    <li>只有你主动点击发送给 AI 时，图片/文件才会上传给你填写的 AI 服务商</li>
+    <li>App 不会在后台扫描相册，也不会读取你未选择的文件</li>
+  </ol>
+  <p>权限说明：</p>
   <ul>
-    <li>没有账号系统，不需要登录</li>
-    <li>没有自建服务器，不上传课表 / 笔记 / 地图</li>
-    <li>没有广告、埋点、统计 SDK</li>
-    <li>不会在后台静默联网</li>
-    <li>不读取通讯录、定位、相册等权限，除非你主动选择文件 / 拍照</li>
+    <li>App 不申请 <code>ohos.permission.CAMERA</code>，不直接调用相机 API</li>
+    <li>App 不申请 <code>ohos.permission.READ_IMAGEVIDEO</code> / <code>WRITE_IMAGEVIDEO</code></li>
+    <li>App 不申请存储 / 文件读写权限</li>
+    <li>拍照和选图由系统选择器完成，系统只把本次选中的文件授权给 App</li>
+    <li>如果你拒绝系统选择器或相机，App 不会获得任何图片</li>
   </ul>
 
-  <h2>3. AI 直连</h2>
-  <p>AI 功能默认关闭。只有你手动打开并发送消息、图片或文件时，App 才会向你填写的接口发起请求。</p>
+  <h2 id="s5">5. App 调用哪些权限</h2>
+  <p>HarmonyOS HAP 只声明：</p>
+  <pre>ohos.permission.INTERNET</pre>
+  <p>Android APK 只声明：</p>
+  <pre>android.permission.INTERNET</pre>
+  <p>INTERNET 仅用于你在 AI 助手里主动发起请求时连接你填写的 AI 服务商。</p>
+  <p>App 不申请：</p>
   <ul>
-    <li>API Key 只保存在本机，不会提交到开发者服务器，也不会写入公开仓库</li>
-    <li>发送的内容会由你选择的第三方服务商处理，适用其隐私政策</li>
-    <li>费用由你的服务商账户承担</li>
-    <li>请不要发送身份证件、密码、他人隐私等敏感内容</li>
+    <li>定位</li>
+    <li>相机</li>
+    <li>麦克风</li>
+    <li>通讯录</li>
+    <li>日历</li>
+    <li>电话</li>
+    <li>短信</li>
+    <li>存储 / 文件读写</li>
+    <li>通知（HAP 不声明原生通知权限）</li>
+    <li>后台位置</li>
+    <li>运动数据</li>
+    <li>剪贴板读取</li>
+  </ul>
+  <p>说明：</p>
+  <ul>
+    <li>「我在这 / 我现在在哪」是手动选择位置，不读取 GPS</li>
+    <li>「复制提示词 / 配置」只在你点击时写入剪贴板，不读取剪贴板</li>
+    <li>网页 / PWA 的「通知」需要你在浏览器里主动授权；HAP 不保证系统通知可用</li>
   </ul>
 
-  <h2>4. 设备权限</h2>
-  <p>App 仅声明 <code>INTERNET</code> 权限，用于用户主动开启的 AI 直连。不申请定位、通讯录、相册、麦克风等敏感权限。文件与拍照由系统文件选择器处理。</p>
+  <h2 id="s6">6. AI 直连与第三方共享</h2>
+  <p>AI 直连默认关闭，不内置 API Key。</p>
+  <p>只有同时满足以下条件时才会联网：</p>
+  <ol>
+    <li>你已经在设置里打开 AI 直连</li>
+    <li>你填写了 AI 服务商地址、模型和 API Key</li>
+    <li>你主动在聊天里发送文字、图片或文件</li>
+  </ol>
+  <p>发送给第三方 AI 服务商的内容可能包括：</p>
+  <ul>
+    <li>你输入的聊天文字</li>
+    <li>你主动附加的图片或文件</li>
+    <li>为你回答问题而附带的课表、地图、笔记上下文</li>
+    <li>用于身份验证的 API Key</li>
+  </ul>
+  <p>这些内容由你选择的 AI 服务商处理，适用其服务条款和隐私政策。开发者不运营 AI 服务，不接收、不存储这些请求内容。</p>
+  <p>你可以选择本地运行的 Ollama / LM Studio，也可以选择云端服务商。云端服务商可能在境外处理数据，请根据其政策自行判断。</p>
+  <p>App 不出售你的数据，不向广告商共享数据，不接入第三方统计 / 广告 SDK。</p>
 
-  <h2>5. 备份与导出</h2>
-  <p>你可以主动导出 JSON 备份。备份文件包含课表、笔记、地图等数据，请自行妥善保管，不要上传到公开仓库或 Issue。</p>
+  <h2 id="s7">7. 数据存储地点与期限</h2>
+  <ul>
+    <li>课表、笔记、地图、聊天记录、AI Key：只存在你的设备</li>
+    <li>开发者服务器：没有，因此没有开发者侧存储期限</li>
+    <li>第三方 AI 服务商：按其隐私政策保存，开发者无法控制</li>
+    <li>本机数据保存到你主动删除、清空数据或卸载 App</li>
+    <li>导出的 JSON 备份由你自行保管</li>
+  </ul>
 
-  <h2>6. 儿童</h2>
-  <p>App 不面向儿童单独收集信息，也不会主动收集任何个人信息。若未成年人使用，请在监护人指导下使用 AI 功能。</p>
+  <h2 id="s8">8. 你的权利</h2>
+  <p>你可以在 App 内：</p>
+  <ul>
+    <li>查看和修改课表、笔记、地图</li>
+    <li>导出 JSON 备份</li>
+    <li>删除单条笔记、课程、地点</li>
+    <li>在设置里「清空本地数据」</li>
+    <li>关闭 AI 直连，撤回对第三方 AI 的授权</li>
+    <li>删除或更换 AI API Key</li>
+  </ul>
+  <p>由于 App 没有账号，开发者无法远程查看、修改或删除你的本机数据；需要你自行操作设备。</p>
 
-  <h2>7. 数据删除</h2>
-  <p>你可以在设置中使用「清空本地数据」，或直接卸载 App / 清除站点数据，删除本机保存的全部数据。</p>
+  <h2 id="s9">9. 未成年人</h2>
+  <p>App 面向大学生和校园用户，年龄分级为 8+。未成年人应在监护人指导下使用。App 不会主动收集未成年人的个人信息；AI 功能由用户自行开启，监护人应指导未成年人不要向 AI 发送敏感信息。</p>
 
-  <h2>8. 政策变更</h2>
-  <p>如果功能或数据处理方式发生变化，会更新本页面并更新生效日期。</p>
+  <h2 id="s10">10. 数据安全</h2>
+  <ul>
+    <li>数据主要保存在本机，减少集中泄露风险</li>
+    <li>API Key 只存本机，不写入公开仓库</li>
+    <li>请不要把备份文件、截图或 Key 上传到公开 Issue</li>
+    <li>设备丢失、系统被攻破或你主动分享数据时，开发者无法保证第三方环境的安全</li>
+    <li>第三方 AI 服务商的安全性由其自身负责</li>
+  </ul>
 
-  <h2>9. 联系</h2>
-  <p>隐私相关问题请通过项目 Issue 联系：</p>
-  <p><a href="https://github.com/16254472/campus-moments/issues">https://github.com/16254472/campus-moments/issues</a></p>
-  <p class="small">也可以使用 AppGallery 应用详情页中的开发者联系方式。</p>
+  <h2 id="s11">11. 政策更新</h2>
+  <p>如果功能、权限或数据处理方式发生变化，会更新本页面和生效日期。重大变更会在 App 内或应用市场更新说明中提示。</p>
+
+  <h2 id="s12">12. 联系我们</h2>
+  <p>隐私相关问题、数据权利请求或投诉，可以通过以下方式联系：</p>
+  <ul>
+    <li>项目 Issue：<a href="https://github.com/16254472/campus-moments/issues">https://github.com/16254472/campus-moments/issues</a></li>
+    <li>应用市场开发者联系方式：以华为应用市场应用详情页公示的开发者为联系方式</li>
+  </ul>
+  <p>我们会在合理期限内回复。</p>
 
   <hr>
-  <p class="small">拾尽校园事 · campus-moments · 本页仅用于说明 App 的本地数据处理方式。</p>
+  <p class="small">本政策仅说明「拾尽校园事」的数据处理方式，不构成对第三方 AI 服务商行为的承诺。</p>
 </main>
 </body>
 </html>
