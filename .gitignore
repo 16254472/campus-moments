@@ -1,0 +1,16 @@
+# 忽略规则（安卓构建产物、系统文件、编辑器配置）
+*.iml
+.gradle/
+build/
+local.properties
+.idea/
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+
+# 本地私有文件（别把 API Key 之类的东西传上去）
+.env
+.env.*
+*.keystore
+*.jks
