@@ -1,5 +1,5 @@
 /* 拾尽校园事 v1.00 手机端 Service Worker */
-const CACHE = 'shijin-campus-v1.00-b13600';
+const CACHE = 'shijin-campus-v1.00-b13606';
 const ASSETS = [
   './index.html',
   './manifest.webmanifest',
