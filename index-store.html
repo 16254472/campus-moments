@@ -8820,7 +8820,19 @@ function renderImportSheet(){
   // 照片 / 视频 已合并进「文件导入」
   if (impMode === 'photo' || impMode === 'video') impMode = 'file';
   let body = '';
-  if (impMode === 'file'){
+  if (STORE_BASIC && impMode === 'file'){
+    // 基础版不内置 AI，也不在应用里选文件/拍照：只复制提示词，由用户自己在外部 AI 里发截图或文字，再把结果粘回来。
+    body = '<div class="impsteps"><span class="on">① 复制提示词</span><span>② 外部 AI 整理</span><span>③ 粘结果</span></div>';
+    body += '<div class="impcard on"><div class="impcard-h"><span class="impcard-n">1</span><b>用外部 AI 识别课表</b><small>只复制提示词</small></div>';
+    body += '<p>把课表截图或文字，和下面的提示词一起发给你自己选择的外部 AI；再把 AI 输出的每一行粘到第 2 步。本应用不调用大模型，也不会上传素材。</p>';
+    body += '<textarea id="impAiHint" class="impbox" style="min-height:46px;margin-top:0" placeholder="有特殊要求就写一句，比如：连堂合成一节 / 实验课放周二 / 上午的课不排">' + esc(impAiHint) + '</textarea>';
+    body += '<div class="btns" style="margin-top:10px"><button class="btn btn-primary" data-act="imp-file-prompt" style="flex:1;padding:11px 14px">复制提示词</button></div>';
+    body += '<div class="aimap-note">提示词里写了输出格式和时间规则：开始、结束时间都从素材读，不会按 45 / 90 分钟猜。截图在外部 AI 里发送，本应用不碰文件。</div>';
+    body += '</div>';
+    body += '<div class="impcard"><div class="impcard-h"><span class="impcard-n">2</span><b>把外部 AI 的结果粘回来</b><small>一行一节课</small></div>';
+    body += '<textarea id="impText" class="impbox" placeholder="例如：&#10;第8周 周一 08:45-10:15 高等数学 1号教学楼301">' + esc(impTextValue) + '</textarea>';
+    body += '<button class="btn btn-primary" data-act="imp-parse" style="width:100%;margin-top:10px">解析并加到下面</button></div>';
+  } else if (impMode === 'file'){
     body = STORE_BASIC
       ? '<div class="impsteps"><span class="on">① 选素材</span><span>② 复制提示词</span><span>③ 粘结果</span></div>'
       : '<div class="impsteps"><span class="on">① 选文件</span><span>② AI 整理</span><span>③ 粘结果</span></div>';
@@ -8941,8 +8953,8 @@ function renderImportSheet(){
   SHEET().innerHTML =
     '<div class="handle"></div>'
     + '<div class="sheet-title"><b>导入课表</b><button class="x" data-act="imp-close">✕</button></div>'
-    + '<p class="imp-sub">文件、照片、录屏、粘贴、手动都能进；基础版用「复制提示词 → 外部 AI → 粘回来」，导进来之后时间还能再改。</p>'
-    + '<div class="seg">' + impTab('file', '文件导入') + impTab('text', '粘文本') + impTab('manual', '手动') + impTab('edit', '改几节') + '</div>'
+    + '<p class="imp-sub">' + (STORE_BASIC ? '基础版用「复制提示词 → 外部 AI → 粘回来」，或直接粘贴文本 / 手动填一节；应用内不选文件、不拍照。' : '文件、照片、录屏、粘贴、手动都能进；导进来之后时间还能再改。') + '</p>'
+    + '<div class="seg">' + (STORE_BASIC ? impTab('file', '外部 AI') : impTab('file', '文件导入')) + impTab('text', '粘文本') + impTab('manual', '手动') + impTab('edit', '改几节') + '</div>'
     + body
     + draft
     + '<div class="impfoot"><div class="btns" style="margin-top:0"><button class="btn btn-primary" data-act="imp-save">用这份课表</button>'
@@ -10748,7 +10760,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 <div class="card">
     <p><span class="badge">校园基础版</span></p>
     <p><strong>应用名称：</strong>拾尽校园事（包名：com.campusmoments.app）</p>
-    <p><strong>版本：</strong>v1.00.0（versionCode 13604）</p>
+    <p><strong>版本：</strong>v1.00.0（versionCode 13605）</p>
     <p><strong>开发者：</strong>拾尽校园事开发者</p>
     <p><strong>联系方式：</strong><a href="mailto:yatuoli520@outlook.com">yatuoli520@outlook.com</a></p>
   </div>
