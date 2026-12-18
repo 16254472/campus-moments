@@ -996,6 +996,26 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
   }
   .liquid-glass .phone::before{display:none}
 }
+/* AppGallery 基础版：不显示 AI 悬浮球 */
+.store-basic #aiFloat{display:none!important}
+/* 首次启动隐私提示 */
+.pg-gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:22px;
+  background:rgba(18,23,31,.52);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);overflow-y:auto}
+.pg-gate[hidden]{display:none!important}
+.pg-card{width:min(430px,100%);max-height:calc(100vh - 44px);overflow-y:auto;background:var(--paper);color:var(--ink);
+  border-radius:24px;padding:24px 22px 18px;box-shadow:0 30px 80px -24px rgba(0,0,0,.55);border:1px solid var(--line)}
+.pg-kicker{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--acc-d)}
+.pg-card h2{font-size:22px;line-height:1.3;margin:8px 0 10px}
+.pg-card p{font-size:13px;line-height:1.75;color:var(--ink2);margin:0 0 9px}
+.pg-card a{color:var(--acc-d);font-weight:700;text-decoration:underline}
+.pg-points{margin:10px 0 4px;padding:0;list-style:none}
+.pg-points li{font-size:12.5px;line-height:1.65;color:var(--ink2);padding-left:16px;position:relative;margin-bottom:4px}
+.pg-points li::before{content:"·";position:absolute;left:2px;color:var(--acc);font-weight:700}
+.pg-row{display:flex;gap:8px;margin-top:16px}
+.pg-row button{flex:1;border-radius:14px;padding:13px 10px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.pg-row .pg-agree{background:var(--acc);border:1px solid var(--acc);color:#fff}
+.pg-row .pg-decline{background:var(--white);border:1px solid var(--line);color:var(--ink2)}
+.pg-fine{font-size:11px;line-height:1.6;color:var(--gray2);margin:10px 0 0}
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#FF5A2D">
@@ -2576,6 +2596,11 @@ function situation(day, nowMin){
 /* ------------------------------------------------------------------ 3. 状态 */
 
 const APP_VERSION = '1.00';
+/* AppGallery 基础版由构建脚本打开此开关：去掉 AI 入口和 AI 相关设置。 */
+const STORE_BASIC = !!window.__STORE_BASIC__;
+const PRIVACY_URL = STORE_BASIC
+  ? 'https://16254472.github.io/campus-moments/privacy-store.html'
+  : 'https://16254472.github.io/campus-moments/privacy.html';
 const AUTHOR = '拾尽校园事 contributors';
 /* 标记鸿蒙壳：状态栏区域单独留纸色安全区，底部弹层遮罩不得压到状态栏。
    桥在页面加载前注册时直接能拿到；个别机型桥晚到，再用 UA / 延迟兜底。 */
@@ -2583,6 +2608,7 @@ function markHarmonyShell(){
   try{
     if (window.DSHShell || window.DSHNotify || /ArkWeb|HarmonyOS|OpenHarmony/i.test(navigator.userAgent || ''))
       document.documentElement.classList.add('harmony-shell');
+    if (STORE_BASIC) document.documentElement.classList.add('store-basic');
   }catch(e){}
 }
 markHarmonyShell();
@@ -3940,6 +3966,7 @@ function aiChatList(){ if (!Array.isArray(state.aiChats)) state.aiChats = []; re
 function aiCurChat(){ return aiChatList().find(c => c.id === state.aiChatId) || null; }
 
 function openAiAssistant(){
+  if (STORE_BASIC) return;
   const page = aiPageEl();
   if (!page) return;
   page.classList.add('on');
@@ -5281,6 +5308,7 @@ function resetAiFloatTimer(){
   aiFloatTimer = setTimeout(dockAiFloat, secs * 1000);
 }
 function refreshAiFloat(){
+  if (STORE_BASIC) return;
   const btn = document.getElementById('aiFloat');
   if (!btn) return;
   const cfg = aiCfg();
@@ -5844,7 +5872,7 @@ function hasAnyCourse(){
 }
 
 function mapFeatureOn(){
-  return state.settings.mapEnabled === true;
+  return !STORE_BASIC && state.settings.mapEnabled === true;
 }
 
 function hasMap(){
@@ -6754,6 +6782,7 @@ function answerOfDay(){
 }
 
 function viewAiStrip(){
+  if (STORE_BASIC) return '';
   const cfg = aiCfg();
   const n = (state.aiChats || []).length;
   const sub = cfg.enabled
@@ -7586,7 +7615,7 @@ function renderNoteSheet(){
 
   // 正文
   h += '<div style="font-size:11.5px;color:var(--gray);margin:14px 0 6px">内容（可以直接粘贴）</div>';
-  h += '<textarea id="noteTxt" placeholder="老师讲的要点、板书、例题……&#10;也可以先在这里随便记，回头用 AI 整理" ' +
+  h += '<textarea id="noteTxt" placeholder="老师讲的要点、板书、例题……&#10;' + (STORE_BASIC ? '先记下来，回头再整理' : '也可以先在这里随便记，回头用 AI 整理') + '" ' +
        'style="width:100%;box-sizing:border-box;height:150px;padding:12px;border-radius:14px;border:1px solid var(--line);' +
        'background:var(--white);font-size:14.5px;font-family:inherit;color:var(--ink);line-height:1.6">' + esc(d.txt) + '</textarea>';
 
@@ -7605,10 +7634,10 @@ function renderNoteSheet(){
   }
 
   // AI 提示
-  h += '<div class="aitip">' + AI_NOTE_TIP + '</div>';
+  if (!STORE_BASIC) h += '<div class="aitip">' + AI_NOTE_TIP + '</div>';
 
   h += '<div class="btns" style="margin-top:14px"><button class="btn btn-primary" data-act="noteSave">存下</button>' +
-       '<button class="btn btn-ghost" data-act="noteCopyDraft">复制给 AI</button>' +
+       (STORE_BASIC ? '' : '<button class="btn btn-ghost" data-act="noteCopyDraft">复制给 AI</button>') +
        (d.id ? '<button class="btn btn-ghost" data-act="noteDelDraft">删掉</button>' : '') + '</div>';
   SHEET().innerHTML = h;
   bindNoteImageInput();
@@ -7839,13 +7868,15 @@ function viewMe(sit, card){
          '<button class="btn btn-ghost" data-act="bgAdjust">调整</button>' +
          '<button class="btn btn-ghost" data-act="bgClear">移除背景</button></div>';
   }
-  const mapOn = mapFeatureOn();
-  h += '<div class="setrow"><div class="l">地图（实验版）<small>' +
-       (mapOn ? '已开启 · 会显示地图页、课间路线和地图设置' : '默认关闭；开启后才显示地图页、路线和地图设置') +
-       '</small></div><button class="glass-switch" role="switch" aria-label="地图实验版" aria-checked="' + mapOn + '" data-act="mapFeature">' + (mapOn ? '已开启' : '已关闭') + '</button></div>';
-  if (mapOn){
-    h += '<div class="setrow"><div class="l">地图与路线设置<small>提前量、缓冲、宿舍、早中晚划分、地图数据</small></div>' +
-         '<button class="btn btn-ghost" data-act="mapSettingsOpen" style="padding:8px 12px;font-size:12px">管理</button></div>';
+  if (!STORE_BASIC){
+    const mapOn = mapFeatureOn();
+    h += '<div class="setrow"><div class="l">地图（实验版）<small>' +
+         (mapOn ? '已开启 · 会显示地图页、课间路线和地图设置' : '默认关闭；开启后才显示地图页、路线和地图设置') +
+         '</small></div><button class="glass-switch" role="switch" aria-label="地图实验版" aria-checked="' + mapOn + '" data-act="mapFeature">' + (mapOn ? '已开启' : '已关闭') + '</button></div>';
+    if (mapOn){
+      h += '<div class="setrow"><div class="l">地图与路线设置<small>提前量、缓冲、宿舍、早中晚划分、地图数据</small></div>' +
+           '<button class="btn btn-ghost" data-act="mapSettingsOpen" style="padding:8px 12px;font-size:12px">管理</button></div>';
+    }
   }
 
   // 通知：课前 + 日志走同一条原生/浏览器通道
@@ -7880,7 +7911,8 @@ function viewMe(sit, card){
   h += '<div class="setrow"><div class="l">答案之书<small>首页那条「心里那个问题」，关掉就不显示</small></div>' +
        '<button class="switch ' + (state.settings.answerBook === false ? '' : 'on') + '" data-act="answerBookSwitch"><i></i></button></div>';
 
-  // AI 直连（OpenAI 兼容，可选）
+  // AI 直连（OpenAI 兼容，可选）；AppGallery 基础版不显示
+  if (!STORE_BASIC){
   const ai = aiCfg();
   h += '<div class="setrow"><div class="l">AI 直连（OpenAI 兼容）<small>打开后可以直接在 App 里让 AI 认图/整理课表；关着就完全不联网</small></div>' +
        '<button class="switch ' + (ai.enabled ? 'on' : '') + '" data-act="toggleKey" data-k="aiEnabled"><i></i></button></div>';
@@ -7939,6 +7971,7 @@ function viewMe(sit, card){
       h += '<div class="aimap-note" style="color:var(--acc-d)">这是「直连 AI」演示版：API Key 已写在文件源码里，别公开上传或转发；要分享请用不带 Key 的演示版。</div>';
     }
   }
+  }
 
   // 批量删课
   h += '<div class="setrow"><div class="l">删掉某几天的课<small>比如周五全天没课了，一键清掉</small></div>' +
@@ -7972,7 +8005,7 @@ function viewMe(sit, card){
   h += '<div class="sec-title"><b>数据备份</b><span>课表 + 笔记 + 地图，一个文件</span></div>';
   h += '<div class="card" style="padding:14px">' +
        '<div style="font-size:12px;color:var(--gray);line-height:1.75">把课表、笔记、校园地图（连同比例尺、作息、主题）导出成一个 JSON 文件——支持的浏览器会让你自己选保存位置；' +
-       '换手机或重装时，导入同一个文件就能恢复。AI 对话和 Key 不进备份。</div>' +
+       '换手机或重装时，导入同一个文件就能恢复。' + (STORE_BASIC ? '' : 'AI 对话和 Key 不进备份。') + '</div>' +
        '<div class="btns" style="margin-top:12px">' +
        '<button class="btn btn-primary" data-act="exportAll" style="flex:1">导出全部数据</button>' +
        '<label class="filepick" style="flex:1;padding:11px;text-align:center">导入备份文件' +
@@ -7982,7 +8015,8 @@ function viewMe(sit, card){
 
   h += '<div class="card" style="margin-top:12px;font-size:12px;color:var(--gray)">' +
        '<span id="verTag" style="font-size:11px;color:var(--gray2);cursor:default">拾尽校园事 · v' + APP_VERSION + '</span>' +
-       '<div style="margin-top:10px"><button class="btn btn-ghost" data-act="reset" style="padding:8px 12px;font-size:12px">清空本地数据</button></div></div>';
+       '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost" data-act="openPrivacy" style="padding:8px 12px;font-size:12px">隐私政策</button>' +
+       '<button class="btn btn-ghost" data-act="reset" style="padding:8px 12px;font-size:12px">清空本地数据</button></div></div>';
   return h;
 }
 
@@ -8216,7 +8250,7 @@ let impFileBytes = {};        // 文件名 → 字节（docx 本机直读用）
 function showSheet(){ MASK().classList.add('on'); SHEET().classList.add('on'); }
 
 function openImportSheet(mode){
-  impMode = mode || impMode;
+  impMode = STORE_BASIC ? 'manual' : (mode || impMode);
   renderImportSheet();
   showSheet();
 }
@@ -8487,6 +8521,7 @@ function roomOptions(){
 }
 
 function renderImportSheet(){
+  if (STORE_BASIC) impMode = 'manual';
   // 照片 / 视频 已合并进「文件导入」
   if (impMode === 'photo' || impMode === 'video') impMode = 'file';
   let body = '';
@@ -8580,7 +8615,7 @@ function renderImportSheet(){
   draft += '</div>';
 
   // ④ 对结果不满意：加一句提示词，让 AI 再改一次
-  if (aiCfg().enabled && impDraft.length){
+  if (!STORE_BASIC && aiCfg().enabled && impDraft.length){
     draft += '<div class="impcard" style="margin-top:10px"><div class="impcard-h"><span class="impcard-n">4</span><b>让 AI 再改一次</b><small>可选</small></div>' +
       '<textarea id="impRefine" class="impbox" style="min-height:44px;margin-top:0" placeholder="还想改什么？比如：周三的课挪到周四 / 英语合并成一节 / 第4节改成 10:00">' + esc(impRefine) + '</textarea>' +
       '<div class="btns" style="margin-top:8px"><button class="btn btn-primary" data-act="impRefine" style="flex:1">让 AI 再改一次</button></div></div>';
@@ -8588,9 +8623,9 @@ function renderImportSheet(){
 
   SHEET().innerHTML =
     '<div class="handle"></div>'
-    + '<div class="sheet-title"><b>导入课表</b><button class="x" data-act="imp-close">✕</button></div>'
-    + '<p class="imp-sub">文件、照片、录屏、粘贴、手动都能进；导进来之后时间还能再改。</p>'
-    + '<div class="seg">' + impTab('file', '文件导入') + impTab('text', '粘文本') + impTab('manual', '手动') + '</div>'
+    + '<div class="sheet-title"><b>' + (STORE_BASIC ? '添加课表' : '导入课表') + '</b><button class="x" data-act="imp-close">✕</button></div>'
+    + '<p class="imp-sub">' + (STORE_BASIC ? '手动填一节；保存后会出现在课表里。' : '文件、照片、录屏、粘贴、手动都能进；导进来之后时间还能再改。') + '</p>'
+    + '<div class="seg">' + (STORE_BASIC ? impTab('manual', '手动添加') : (impTab('file', '文件导入') + impTab('text', '粘文本') + impTab('manual', '手动'))) + '</div>'
     + body
     + draft
     + '<div class="impfoot"><div class="btns" style="margin-top:0"><button class="btn btn-primary" data-act="imp-save">用这份课表</button>'
@@ -9389,6 +9424,7 @@ async function onAction(act, el, e){
   if (act === 'answerAgain'){ answerAgain(); return; }
   if (act === 'aiOpen'){ openAiAssistant(); return; }
   if (act === 'aiClose'){ closeAiAssistant(); return; }
+  if (act === 'openPrivacy'){ window.open(PRIVACY_URL, '_blank', 'noopener'); return; }
   if (act === 'aiNew'){ aiNewChat(); return; }
   if (act === 'aiBack'){ state.aiChatId = null; aiPending = []; save(); renderAiPage(); return; }
   if (act === 'aiOpenChat'){ aiOpenChat(el.dataset.id); return; }
@@ -10248,6 +10284,54 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   });
 }
+</script>
+<div class="pg-gate" id="privacyGate" hidden role="dialog" aria-modal="true" aria-labelledby="pgTitle">
+  <div class="pg-card">
+    <div class="pg-kicker">拾尽校园事 · 使用前请阅读</div>
+    <h2 id="pgTitle">欢迎使用拾尽校园事</h2>
+    <p>在开始使用前，请阅读并同意<a id="pgPolicyLink" href="https://16254472.github.io/campus-moments/privacy.html" target="_blank" rel="noopener">《隐私政策》</a>。</p>
+    <ul class="pg-points">
+      <li>不需要注册账号，不接广告和统计 SDK</li>
+      <li>课表、笔记、日志、背景图片等默认只保存在本机</li>
+      <li id="pgPoint3">只有你主动点击联网功能并发送内容时，相关数据才会发给对应服务</li>
+    </ul>
+    <p class="pg-fine">点击“同意并继续”，表示你已阅读并同意上述隐私政策。不同意将无法使用本应用。</p>
+    <div class="pg-row">
+      <button class="pg-decline" id="pgDecline" type="button">不同意并退出</button>
+      <button class="pg-agree" id="pgAgree" type="button">同意并继续</button>
+    </div>
+  </div>
+</div>
+<script>
+/* 首次启动隐私提示：同意后才进入应用。 */
+(function(){
+  const KEY = 'campus.privacy.consent.v1';
+  const gate = document.getElementById('privacyGate');
+  if (!gate) return;
+  let ok = false;
+  try { ok = localStorage.getItem(KEY) === '1'; } catch(e){}
+  if (ok){ gate.hidden = true; return; }
+  const policy = window.__STORE_BASIC__
+    ? 'https://16254472.github.io/campus-moments/privacy-store.html'
+    : 'https://16254472.github.io/campus-moments/privacy.html';
+  const link = document.getElementById('pgPolicyLink');
+  if (link) link.href = policy;
+  if (window.__STORE_BASIC__){
+    const p3 = document.getElementById('pgPoint3');
+    if (p3) p3.textContent = '应用市场基础版不包含 AI 功能，不会上传你的课表、笔记或日志';
+  }
+  gate.hidden = false;
+  document.getElementById('pgAgree').addEventListener('click', function(){
+    try { localStorage.setItem(KEY, '1'); } catch(e){}
+    gate.hidden = true;
+  });
+  document.getElementById('pgDecline').addEventListener('click', function(){
+    if (window.DSHShell && typeof window.DSHShell.exit === 'function'){
+      try { window.DSHShell.exit(); return; } catch(e){}
+    }
+    document.body.innerHTML = '<div style="padding:48px 24px;font-family:system-ui,sans-serif;line-height:1.8;color:#2b2620">需要同意隐私政策后才能使用「拾尽校园事」。<br><br>你可以关闭此页面后重新打开。</div>';
+  });
+})();
 </script>
 </body>
 </html>
