@@ -652,6 +652,23 @@ svg{display:block}
 .clkbtn:active{transform:scale(.96)}
 .clkbtn.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .clk-tip{position:absolute;bottom:30px;left:0;right:0;text-align:center;font-size:10.5px;color:var(--gray2)}
+/* 全屏时钟：深色模式（浅色纸面 / 深夜黑底两套，独立保存） */
+.clock-page.dark{
+  background:
+    radial-gradient(58% 42% at 12% 8%,rgba(255,90,45,.16),transparent 72%),
+    radial-gradient(58% 44% at 92% 84%,rgba(45,212,191,.13),transparent 74%),
+    #0D1117;
+  color:#F6F1E7;
+}
+.clock-page.dark .clk-hm{color:#FBF7EE;text-shadow:0 0 44px rgba(255,255,255,.12)}
+.clock-page.dark .clk-ss{color:#FF7A50;text-shadow:0 0 22px rgba(255,90,45,.35)}
+.clock-page.dark .clk-week{color:rgba(255,255,255,.66)}
+.clock-page.dark .clk-date{color:rgba(255,255,255,.42)}
+.clock-page.dark .clkbtn{background:rgba(255,255,255,.10);color:#F3EEE4;border-color:rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
+.clock-page.dark .clkbtn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.clock-page.dark .clk-tip{color:rgba(255,255,255,.36)}
+.harmony-shell .clock-page.dark::before{content:"";position:absolute;left:0;right:0;top:0;height:max(env(safe-area-inset-top),32px);background:var(--paper);z-index:3;pointer-events:none}
 @media (orientation: landscape){
   .clk-tip{bottom:14px}
   .clk-controls{bottom:40px}
@@ -1176,6 +1193,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
       <div class="clk-controls">
         <button class="clkbtn" data-act="clockOrient">方向：自动</button>
         <button class="clkbtn" data-act="clockLock">🔓 未锁定</button>
+        <button class="clkbtn" data-act="clockDark">🌙 深色</button>
         <button class="clkbtn" data-act="clockClose">退出</button>
       </div>
       <div class="clk-tip">点空白处返回</div>
@@ -3214,7 +3232,7 @@ const defaults = () => {
     follow:true, alt:0, whyOpen:false,
     week: weekOf(now),
     settings:{buffer:2, early:2, allowIdle:true, dorm:'BY', notify:false, notifyLead:10,
-              theme:'orange', answerBook:true, liquidGlass:true, notifyLogs:true, bgEnabled:true, bgDim:28,
+              theme:'orange', answerBook:true, liquidGlass:true, clockDark:false, notifyLogs:true, bgEnabled:true, bgDim:28,
               bgBlur:0, bgBrightness:100, bgContrast:100, bgSaturate:100, bgHue:0,
               bgScale:100, bgPosX:50, bgPosY:50, bgOpacity:100, mapEnabled:false,
               aiEnabled:false, aiBase:'https://api.custom.com/v1', aiKey:'', aiModel:'', aiVision:true, aiThink:'medium',
@@ -5334,6 +5352,7 @@ function applyClockOrient(){
   if (!el) return;
   // 排版只认真实屏幕方向：屏幕横过来才用横屏布局
   el.classList.toggle('land', actualLandscape());
+  el.classList.toggle('dark', state.settings.clockDark === true);
   const ob = el.querySelector('[data-act="clockOrient"]');
   if (ob) ob.textContent = '方向：' + (clockOrient === 'auto' ? '自动' : (clockOrient === 'landscape' ? '横屏' : '竖屏'));
   const lb = el.querySelector('[data-act="clockLock"]');
@@ -5341,6 +5360,17 @@ function applyClockOrient(){
     lb.textContent = clockLocked ? '🔒 已锁定' : '🔓 未锁定';
     lb.classList.toggle('on', clockLocked);
   }
+  const db = el.querySelector('[data-act="clockDark"]');
+  if (db){
+    db.textContent = state.settings.clockDark ? '☀ 浅色' : '🌙 深色';
+    db.classList.toggle('on', state.settings.clockDark === true);
+  }
+}
+function clockDarkToggle(){
+  state.settings.clockDark = state.settings.clockDark !== true;
+  save();
+  applyClockOrient();
+  toast(state.settings.clockDark ? '时钟已切到深色模式' : '时钟已切回浅色模式');
 }
 function clockOrientCycle(){
   const order = ['auto', 'landscape', 'portrait'];
@@ -5731,7 +5761,7 @@ function applyBackup(b){
   // 设置（只合并安全字段，不动 AI 配置）
   const st = b.settings || {};
   ['buffer','early','earlyMin','earlyPeriods','dorm','notify','notifyLead','notifyLogs',
-   'termStart','termWeeks','theme','answerBook','allowIdle','dayParts'].forEach(k => {
+   'termStart','termWeeks','theme','answerBook','clockDark','allowIdle','dayParts'].forEach(k => {
     if (st[k] !== undefined && st[k] !== null) state.settings[k] = st[k];
   });
   // 地图：比例尺先就位，再装地图（边权按比例尺算）
@@ -8165,6 +8195,10 @@ function viewMe(sit, card){
     }
   }
 
+  // 全屏时钟深色模式（点首页顶部时间进入时钟后，也可在底部切换）
+  h += '<div class="setrow"><div class="l">全屏时钟深色模式<small>点首页顶部时间进入大时钟；夜里看着不刺眼，设置会记住</small></div>' +
+       '<button class="switch ' + (state.settings.clockDark === true ? 'on' : '') + '" data-act="clockDarkSwitch"><i></i></button></div>';
+
   // 答案之书：首页那条「心里那个问题」，可以关掉
   h += '<div class="setrow"><div class="l">答案之书<small>首页那条「心里那个问题」，关掉就不显示</small></div>' +
        '<button class="switch ' + (state.settings.answerBook === false ? '' : 'on') + '" data-act="answerBookSwitch"><i></i></button></div>';
@@ -8504,6 +8538,8 @@ let impAiImages = [];          // 纯 AI 模式选的图
 let impAiText = '';            // 文件里读出来的文字
 let impFileNames = [];        // 文件导入选的文件名
 let impFileBytes = {};        // 文件名 → 字节（docx 本机直读用）
+let impEditReq = '';          // 「改几节」：想让外部 AI 改什么
+let impEditResult = '';       // 「改几节」：外部 AI 返回的完整新课表
 
 function showSheet(){ MASK().classList.add('on'); SHEET().classList.add('on'); }
 
@@ -8744,12 +8780,13 @@ function parseTimetableLine(raw){
   const toks = s.split(' ').filter(Boolean);
   // 周次在上面已经摘掉了
   const weeks = weeksEarly;
-  if (toks.length < 2) return {err:'课名或地点', raw:s};
-  const roomStr = toks.pop();
+  const parsedNR = splitCourseNameRoom(toks);
+  if (!parsedNR) return {err:'课名或地点', raw:s};
+  const roomStr = parsedNR.roomStr;
   // 基础版不带校园地图，教室无法映射到地图节点；仍然接受原始教室文字，保证外部 AI 粘贴导入可用。
   const room = resolveRoom(roomStr) || (STORE_BASIC ? roomStr : null);
   if (!room) return {err:'地点（' + roomStr + ' 不在校园图里）', raw:s};
-  return {day, start, end, name: toks.join(' '), room, teacher:'', weeks:weeks, label:roomStr, raw:s};
+  return {day, start, end, name: parsedNR.name, room, teacher:'', weeks:weeks, label:roomStr, raw:s};
 }
 
 function parseTimetableText(text){
@@ -8847,6 +8884,18 @@ function renderImportSheet(){
       '<button class="btn btn-primary" data-act="imp-parse" style="width:100%">解析这几行</button>' +
       ((!STORE_BASIC && aiCfg().enabled) ? '<button class="btn btn-primary" data-act="impAiDirect" style="width:100%;margin-top:8px">AI 直接整理这段文字（不用复制）</button>' : '') +
       '</div>';
+  } else if (impMode === 'edit'){
+    body = '<div class="impsteps"><span class="on">① 写改什么</span><span>② 复制提示词</span><span>③ 粘回新课表</span></div>';
+    body += '<div class="impcard on"><div class="impcard-h"><span class="impcard-n">1</span><b>要改哪几节</b><small>其余保持不动</small></div>';
+    body += '<p>当前课表会一起写进提示词；把提示词发给外部 AI，再把 AI 返回的完整新课表粘到第 2 步。应用本身不调用模型，也不会上传课表。</p>';
+    body += '<textarea id="impEditReq" class="impbox" style="min-height:74px" placeholder="比如：把周三 10:30-11:15 的数据结构改到周四同一时间，教室改博学楼 B204；把周五的体育删掉；其余不动">' + esc(impEditReq) + '</textarea>';
+    body += '<div class="btns" style="margin-top:10px"><button class="btn btn-primary" data-act="imp-edit-prompt" style="flex:1">复制改课提示词</button></div>';
+    body += '<div class="aimap-note">提示词已包含当前课表、输出格式，以及「没提到的课原样保留」的要求。</div>';
+    body += '<details style="margin-top:8px"><summary style="font-size:11.5px;color:var(--gray);cursor:pointer">查看提示词全文</summary><pre style="white-space:pre-wrap;font-size:10.5px;line-height:1.65;color:var(--gray);background:rgba(255,255,255,.45);border:1px solid var(--line);border-radius:10px;padding:9px;margin:6px 0 0;max-height:170px;overflow:auto">' + esc(editPromptText()) + '</pre></details>';
+    body += '</div>';
+    body += '<div class="impcard"><div class="impcard-h"><span class="impcard-n">2</span><b>粘贴 AI 改好的完整课表</b><small>会先列在下面</small></div>';
+    body += '<textarea id="impEditResult" class="impbox" placeholder="把外部 AI 返回的完整课表粘到这里，例如：&#10;第16周 周一 08:00-09:30 高等数学 博学楼 B204&#10;...">' + esc(impEditResult) + '</textarea>';
+    body += '<button class="btn btn-primary" data-act="imp-edit-parse" style="width:100%;margin-top:10px">解析并预览</button></div>';
   } else {
     body = '<div class="impsteps"><span class="on">① 填一节</span><span>② 加进来</span></div>';
     body += '<div class="impcard on"><div class="impcard-h"><span class="impcard-n">1</span><b>一节一节加</b><small>时间随时能改</small></div>';
@@ -8862,7 +8911,8 @@ function renderImportSheet(){
   // 草稿列表
   let draft = '<div class="draftwrap">';
   if (!impDraft.length){
-    draft += '<div style="font-size:11.5px;color:var(--gray)">还没有课。用上面任意一种方式加进来。</div>';
+    draft += '<div style="font-size:11.5px;color:var(--gray)">' +
+      (impMode === 'edit' ? '还没有改课结果。复制提示词，粘贴 AI 返回的完整课表后，会先列在这里。' : '还没有课。用上面任意一种方式加进来。') + '</div>';
   } else {
     draft += '<div style="font-size:11px;color:var(--gray);letter-spacing:.04em;margin-bottom:8px">已加入 ' + impDraft.length + ' 节 · 点 × 可以删</div>';
     const idx = impDraft.map((r, i) => i).sort((a, b) => impDraft[a].day - impDraft[b].day || impDraft[a].start - impDraft[b].start);
@@ -8892,7 +8942,7 @@ function renderImportSheet(){
     '<div class="handle"></div>'
     + '<div class="sheet-title"><b>导入课表</b><button class="x" data-act="imp-close">✕</button></div>'
     + '<p class="imp-sub">文件、照片、录屏、粘贴、手动都能进；基础版用「复制提示词 → 外部 AI → 粘回来」，导进来之后时间还能再改。</p>'
-    + '<div class="seg">' + impTab('file', '文件导入') + impTab('text', '粘文本') + impTab('manual', '手动') + '</div>'
+    + '<div class="seg">' + impTab('file', '文件导入') + impTab('text', '粘文本') + impTab('manual', '手动') + impTab('edit', '改几节') + '</div>'
     + body
     + draft
     + '<div class="impfoot"><div class="btns" style="margin-top:0"><button class="btn btn-primary" data-act="imp-save">用这份课表</button>'
@@ -8904,6 +8954,10 @@ function renderImportSheet(){
   if (hintEl) hintEl.addEventListener('input', () => { impAiHint = hintEl.value; });
   const rfEl = document.getElementById('impRefine');
   if (rfEl) rfEl.addEventListener('input', () => { impRefine = rfEl.value; });
+  const erEl = document.getElementById('impEditReq');
+  if (erEl) erEl.addEventListener('input', () => { impEditReq = erEl.value; });
+  const ersEl = document.getElementById('impEditResult');
+  if (ersEl) ersEl.addEventListener('input', () => { impEditResult = ersEl.value; });
   const fp = document.getElementById('impPhoto');
   if (fp) fp.addEventListener('change', () => {
     const f = fp.files && fp.files[0];
@@ -9201,6 +9255,56 @@ const AI_TIMETABLE_PROMPT = [
   '8. 一行都没把握时，宁可少给，也不要猜。'
 ].join('\n');
 
+/* 外部 AI 改课：当前课表 + 改动要求 → 让外部 AI 返回完整新课表，再由本机解析。
+   不调用任何模型，不自动上传课表或素材。 */
+const AI_EDIT_PROMPT = [
+  '你是课表修改助手。下面是我的当前课表，以及我要改的内容。',
+  '',
+  '请只改我明确提到的几节课；没有提到的课程必须原样保留，包括课程名、星期、开始/结束时间、教室、周次。不要新增课程，不要擅自合并、拆分、调整或猜测我没写的信息。',
+  '如果我要改的课在课表里找不到，或要求不明确，就保持原课表不变。',
+  '',
+  '请输出修改后的**完整课表**（不是只输出改动行），每行一节课，严格按下面的格式，不要解释、标题、序号或 markdown 代码块：',
+  '',
+  '第X周 周X HH:MM-HH:MM 课程名 地点',
+  '',
+  '规则：',
+  '1. 周次写在最前面：如 第16周 / 第8-16周 / 第4,8-18周；原来有周次的必须保留；原来确实没有周次的才省略。',
+  '2. 星期写「周一」…「周日」。',
+  '3. 时间必须是 24 小时制的「开始时间-结束时间」，两段都写，例如 08:45-10:15、10:30-11:15。',
+  '4. 课程名和地点照原课表抄；只改教室就只改教室，不要顺手改课名。',
+  '5. 要删除的课直接不输出；要改星期 / 时间 / 教室的课只改对应字段。',
+  '6. 连续两节同一门课、中间没有课间的，可以合并成一行并写真实下课时间；否则保持一行一节。',
+  '7. 只输出完整课表，一行一节，不要编号、不要解释、不要空行以外的内容。',
+  '',
+  '当前课表：',
+  '{{CURRENT}}',
+  '',
+  '我要改的内容：',
+  '{{REQUEST}}'
+].join('\n');
+
+/** 当前课表 → 给外部 AI 看的「周一 08:00-09:30 课名 地点 周次=16」行 */
+function timetablePromptLines(){
+  const out = [];
+  for (let d = 1; d <= 7; d++){
+    ((state.timetable || {})[d] || []).forEach(x => {
+      const room = x[6] || (x[3] ? nodeName(x[3]) : '') || '';
+      const weeks = x[7] ? (' 周次=' + x[7]) : '';
+      out.push(WEEK_CN[d] + ' ' + hhmm(x[0]) + '-' + hhmm(x[1]) + ' ' + x[2] +
+               (room ? (' ' + room) : '') + weeks);
+    });
+  }
+  return out.join('\n');
+}
+
+function editPromptText(req){
+  const cur = timetablePromptLines();
+  const ask = String(req == null ? impEditReq : req || '').trim();
+  return AI_EDIT_PROMPT
+    .replace('{{CURRENT}}', cur || '（当前没有课表）')
+    .replace('{{REQUEST}}', ask || '（还没写要改什么）');
+}
+
 /** 通用 AI 调用：text 必填，images 可选 */
 /** PDF → 纯文本（只处理带文字层的 PDF；扫描件会读不出来，提示改用截图） */
 async function pdfPlainText(bytes){
@@ -9315,6 +9419,21 @@ function periodEndFor(start){
   return null;
 }
 
+/** 把「课名 ... 楼 教室号」拆开：支持「博学楼 B204」这种带空格的教室。
+ *  返回 {name, roomStr}；至少要有课名和地点两段。 */
+const ROOM_WORD_RE = /(楼|场|馆|厅|教室|机房|实训室|校区|操场|食堂|图书馆|报告厅|公寓|宿舍)/;
+function splitCourseNameRoom(toks){
+  const arr = (toks || []).slice();
+  if (arr.length < 2) return null;
+  let roomStr = arr.pop();
+  if (!ROOM_WORD_RE.test(roomStr) && arr.length >= 1 && ROOM_WORD_RE.test(arr[arr.length - 1])){
+    roomStr = arr.pop() + roomStr;
+  }
+  const name = arr.join(' ').replace(/^[-–—·\s]+/, '').trim();
+  if (!name) return null;
+  return {name:name, roomStr:roomStr};
+}
+
 /** 从「时间...课名 地点」里抠出 开始/结束/课名/地点
  *  只认「素材里真写出来的时间」：两段时间，或「开始时间 + 明确写了 N 分钟」；
  *  只有一个开始时间时，用作息表补结束时间；补不上就当这行没把握，返回 null。 */
@@ -9346,10 +9465,10 @@ function parseTimeAndName(s0){
   if (end - start > 400) return null;
 
   const toks = rest.split(/\s+/).filter(Boolean);
-  if (!toks.length) return null;
-  const roomTxt = toks.length >= 2 ? toks.pop() : '';
-  const name = toks.join(' ').replace(/^[-–—·\s]+/, '').trim();
-  if (!name) return null;
+  const parsedNR = splitCourseNameRoom(toks);
+  if (!parsedNR) return null;
+  const roomTxt = parsedNR.roomStr;
+  const name = parsedNR.name;
   const roomId = resolveRoom(roomTxt) || 'LE';
   return {day:null, start:start, end:end, name:name, room:roomId, teacher:'',
           weeks:'', label:roomTxt || nodeName(roomId)};
@@ -9996,6 +10115,28 @@ async function onAction(act, el, e){
     toast(hint ? '提示词和补充说明都复制好了' : (impAiText ? '提示词和文字都复制好了' : '提示词复制好了'));
     return;
   }
+  if (act === 'imp-edit-prompt'){
+    const reqEl = document.getElementById('impEditReq');
+    if (reqEl) impEditReq = reqEl.value;
+    const req = String(impEditReq || '').trim();
+    if (!req){ toast('先写要改哪几节，比如：周三的数据结构改到周四 10:30'); return; }
+    if (!timetablePromptLines()){ toast('当前没有课表，先用「文件导入」或「手动」加课'); return; }
+    copyText(editPromptText(req));
+    toast('改课提示词复制好了，发给外部 AI 吧');
+    return;
+  }
+  if (act === 'imp-edit-parse'){
+    const resEl = document.getElementById('impEditResult');
+    if (resEl) impEditResult = resEl.value;
+    const txt = String(impEditResult || '').trim();
+    if (!txt){ toast('先把 AI 改好的完整课表粘回来'); return; }
+    const rows = parseTimetableMixed(txt);
+    if (!rows.length){ toast('没认出课表，确认是一行一节课的格式'); return; }
+    impDraft = rows;
+    renderImportSheet();
+    toast('认出 ' + rows.length + ' 节课，确认无误后点「用这份课表」');
+    return;
+  }
   if (act === 'imp-how-to'){
     openAiHowTo();
     return;
@@ -10186,6 +10327,13 @@ async function onAction(act, el, e){
   if (act === 'clockOpen'){ openClock(); return; }
   if (act === 'clockClose'){ closeClock(); return; }
   if (act === 'clockOrient'){ clockOrientCycle(); return; }
+  if (act === 'clockDark'){ clockDarkToggle(); return; }
+  if (act === 'clockDarkSwitch'){
+    state.settings.clockDark = state.settings.clockDark !== true;
+    save(); applyClockOrient(); render();
+    toast(state.settings.clockDark ? '已开启全屏时钟深色模式' : '已关闭全屏时钟深色模式');
+    return;
+  }
   if (act === 'clockLock'){ clockLockToggle(); return; }
   if (act === 'aiTest'){ aiTest(); return; }
   if (act === 'apiImportOpen'){ openApiImportSheet(); return; }
@@ -10600,7 +10748,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 <div class="card">
     <p><span class="badge">校园基础版</span></p>
     <p><strong>应用名称：</strong>拾尽校园事（包名：com.campusmoments.app）</p>
-    <p><strong>版本：</strong>v1.00.0（versionCode 13603）</p>
+    <p><strong>版本：</strong>v1.00.0（versionCode 13604）</p>
     <p><strong>开发者：</strong>拾尽校园事开发者</p>
     <p><strong>联系方式：</strong><a href="mailto:yatuoli520@outlook.com">yatuoli520@outlook.com</a></p>
   </div>
@@ -10608,7 +10756,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   
 <p>「拾尽校园事」是一款本地优先的校园日程与学习记录工具。AppGallery 校园基础版不要求注册账号，不设置开发者服务器，不接入广告或统计 SDK。课表、笔记、日志、主题和背景图片等数据默认保存在你的设备上。</p>
   
-<p>本政策只适用于 AppGallery 校园基础版。<strong>本版本不内置 AI 助手，不在应用内调用任何大模型，也不会向模型服务自动发送数据。</strong>课表导入提供外部 AI 提示词辅助：你主动复制提示词、自行把素材发给外部 AI 工具，再把结果粘贴回应用；应用自身不发起这类请求。包含可选 AI 直连能力的完整体验版有单独的隐私说明，不适用本页。</p>
+<p>本政策只适用于 AppGallery 校园基础版。<strong>本版本不内置 AI 助手，不在应用内调用任何大模型，也不会向模型服务自动发送数据。</strong>课表导入和修改提供外部 AI 提示词辅助：你主动复制提示词、自行把当前课表或素材发给外部 AI 工具，再把结果粘贴回应用；应用自身不发起这类请求。包含可选 AI 直连能力的完整体验版有单独的隐私说明，不适用本页。</p>
 
   
 <h2>一、我们处理哪些信息</h2>
@@ -10651,7 +10799,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   
 <p>本版本不接入广告、统计分析、推送运营或第三方登录 SDK，不向第三方出售、出租或共享你的课表、笔记、日志等数据。</p>
   
-<p>本版本不在应用内调用任何大模型，不接入模型服务商 SDK。课表导入的「外部 AI 提示词」流程只在你主动点击时把提示词写入系统剪贴板；素材和结果由你自行决定是否交给外部 AI 工具，应用不会自动上传，也不会自动接收。外部 AI 工具对素材的处理适用其自身隐私政策。请不要向外部工具提交你不愿公开的姓名、学号、身份证号等敏感信息。</p>
+<p>本版本不在应用内调用任何大模型，不接入模型服务商 SDK。课表导入、改课的「外部 AI 提示词」流程只在你主动点击时把提示词写入系统剪贴板；当前课表、素材和修改结果由你自行决定是否交给外部 AI 工具，应用不会自动上传，也不会自动接收。外部 AI 工具对素材和课表的处理适用其自身隐私政策。请不要向外部工具提交你不愿公开的姓名、学号、身份证号等敏感信息。</p>
   
 <p>本版本不会由应用自动向境外模型服务发送内容，也不涉及开发者侧的个人信息跨境传输；如你自行选择境外外部工具，请先确认该工具的安全与合规情况。</p>
 
