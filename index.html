@@ -998,7 +998,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 }
 /* AppGallery 基础版：不显示 AI 悬浮球 */
 .store-basic #aiFloat{display:none!important}
-/* 首次启动隐私提示 */
+/* 首次启动隐私提示（内嵌完整隐私政策，读到底部后才能同意） */
 .pg-gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:22px;
   background:rgba(18,23,31,.52);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);overflow-y:auto}
 .pg-gate[hidden]{display:none!important}
@@ -1007,7 +1007,8 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 .pg-kicker{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--acc-d)}
 .pg-card h2{font-size:22px;line-height:1.3;margin:8px 0 10px}
 .pg-card p{font-size:13px;line-height:1.75;color:var(--ink2);margin:0 0 9px}
-.pg-card a{color:var(--acc-d);font-weight:700;text-decoration:underline}
+.pg-card a,.pg-linkbtn{color:var(--acc-d);font-weight:700;text-decoration:underline}
+.pg-linkbtn{background:none;border:0;padding:0;font:inherit;font-size:inherit;cursor:pointer;display:inline}
 .pg-points{margin:10px 0 4px;padding:0;list-style:none}
 .pg-points li{font-size:12.5px;line-height:1.65;color:var(--ink2);padding-left:16px;position:relative;margin-bottom:4px}
 .pg-points li::before{content:"·";position:absolute;left:2px;color:var(--acc);font-weight:700}
@@ -1016,6 +1017,52 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 .pg-row .pg-agree{background:var(--acc);border:1px solid var(--acc);color:#fff}
 .pg-row .pg-decline{background:var(--white);border:1px solid var(--line);color:var(--ink2)}
 .pg-fine{font-size:11px;line-height:1.6;color:var(--gray2);margin:10px 0 0}
+/* 内嵌隐私政策阅读层 */
+.pp-gate{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:12px;
+  background:rgba(18,23,31,.58);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pp-gate[hidden]{display:none!important}
+.pp-card{width:min(720px,100%);height:calc(100vh - 24px);max-height:930px;display:flex;flex-direction:column;
+  background:var(--paper);color:var(--ink);border-radius:22px;overflow:hidden;box-shadow:0 30px 80px -24px rgba(0,0,0,.6);border:1px solid var(--line)}
+.pp-head{flex:0 0 auto;display:flex;align-items:flex-start;gap:12px;padding:15px 20px 11px;border-bottom:1px solid var(--line);background:var(--paper)}
+.pp-kicker{font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--acc-d)}
+.pp-title{font-size:20px;font-weight:800;line-height:1.25;margin-top:2px}
+.pp-sub{font-size:11.5px;color:var(--gray);line-height:1.5;margin-top:4px}
+.pp-x{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--white);color:var(--gray);font-size:16px;line-height:32px;text-align:center;cursor:pointer;padding:0}
+.pp-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:13px 20px 4px}
+.pp-body{font-size:13px;line-height:1.82;color:var(--ink2)}
+.pp-body h2{font-size:17px;line-height:1.45;color:var(--ink);margin:22px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+.pp-body h2:first-child{margin-top:6px;padding-top:0;border-top:0}
+.pp-body h3{font-size:14.5px;line-height:1.5;color:var(--ink);margin:16px 0 6px}
+.pp-body p{margin:0 0 10px}
+.pp-body ul{padding-left:19px;margin:4px 0 10px}
+.pp-body li{margin:4px 0}
+.pp-body strong{color:var(--ink)}
+.pp-body a{color:var(--acc-d);font-weight:600;text-decoration:underline}
+.pp-body code{background:#F1ECE3;border-radius:4px;padding:1px 5px;font-size:12px;color:#5F554B;word-break:break-all}
+.pp-body .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+.pp-body .card p{margin:4px 0}
+.pp-body .badge{display:inline-block;background:#FDE9E0;color:var(--acc-d);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700}
+.pp-body .small,.pp-body .foot{font-size:11.5px;color:var(--gray);line-height:1.65}
+.pp-body .foot{margin-top:18px;padding-top:10px;border-top:1px solid var(--line)}
+.pp-end{text-align:center;font-size:10.5px;color:var(--gray2);letter-spacing:.08em;padding:14px 0 12px}
+.pp-foot{flex:0 0 auto;padding:10px 18px 14px;border-top:1px solid var(--line);background:var(--paper)}
+.pp-hint{font-size:11.5px;line-height:1.5;color:var(--gray);margin-bottom:8px;text-align:center}
+.pp-hint.ok{color:#1E7A45;font-weight:700}
+.pp-read{width:100%;border:0;border-radius:14px;padding:13px 14px;font:inherit;font-size:14px;font-weight:800;line-height:1.4;background:var(--acc);color:#fff;cursor:pointer}
+.pp-read:disabled{background:#D8D0C6;color:#8A8176;cursor:not-allowed}
+/* 课程冲突提示 */
+.conflict-card{background:#FFF2EE;border:1px solid #F3B4A6;border-left:4px solid #D93025;border-radius:14px;
+  padding:11px 13px;margin:10px 0;color:#7A1C12;box-shadow:0 4px 14px -10px rgba(217,48,37,.45)}
+.conflict-card.compact{padding:10px 12px;margin:0 0 12px}
+.cf-head{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;line-height:1.4}
+.cf-ico{font-size:14px;line-height:1}
+.cf-items{margin-top:5px;display:flex;flex-direction:column;gap:3px}
+.cf-item{font-size:12px;line-height:1.55;color:#8A2B1E;word-break:break-word}
+.cf-item b{color:#8A1A10;font-weight:800}
+.cf-tip{font-size:10.5px;line-height:1.5;color:#9B5A4D;margin-top:5px}
+.blk.conflict{outline:2px solid #D93025;outline-offset:-2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 0 0 2px rgba(217,48,37,.22)}
+.cflag{position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#D93025;color:#fff;
+  font-size:9px;line-height:13px;text-align:center;font-weight:800;pointer-events:none}
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#FF5A2D">
@@ -2313,6 +2360,70 @@ const blocksOf = (day, wk) => {
   });
   return out;
 };
+
+/** 两节课时间是否重叠；端点相接（09:30 结束 / 09:30 开始）不算冲突 */
+function coursesOverlap(s1, e1, s2, e2){
+  return s1 < e2 && s2 < e1;
+}
+
+/** 两段周次是否存在共同周（空 = 每周） */
+function weeksOverlap(a, b){
+  const tw = Math.max(1, Math.min(60, Number(state.settings.termWeeks) || 18));
+  for (let w = 1; w <= tw; w++) if (inWeeks(a || '', w) && inWeeks(b || '', w)) return true;
+  return false;
+}
+
+/** 当前周里，同一天时间重叠的课程对（只算这一周实际要上的课） */
+function weekConflicts(wk){
+  const out = [];
+  for (let d = 1; d <= 7; d++){
+    const list = ((state.timetable || {})[d] || [])
+      .map(x => ({s:x[0], e:x[1], name:x[2] || '未命名课程', room:x[3], weeks:x[7] || ''}))
+      .filter(b => inWeeks(b.weeks, wk));
+    for (let i = 0; i < list.length; i++){
+      for (let j = i + 1; j < list.length; j++){
+        if (coursesOverlap(list[i].s, list[i].e, list[j].s, list[j].e)){
+          out.push({day:d, a:list[i], b:list[j]});
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/** 草稿里的冲突（还没有周次，按这些课都落在同一周处理） */
+function draftConflicts(){
+  const out = [];
+  for (let i = 0; i < impDraft.length; i++){
+    for (let j = i + 1; j < impDraft.length; j++){
+      const a = impDraft[i], b = impDraft[j];
+      if (a.day === b.day && coursesOverlap(a.start, a.end, b.start, b.end)){
+        out.push({day:a.day, a:{s:a.start, e:a.end, name:a.name}, b:{s:b.start, e:b.end, name:b.name}});
+      }
+    }
+  }
+  return out;
+}
+
+/** 冲突提示卡：周视图 / 今日 / 草稿共用 */
+function conflictListHtml(cs, opts){
+  if (!cs || !cs.length) return '';
+  opts = opts || {};
+  const title = opts.title || ((opts.compact ? '今天' : '本周') + '有 ' + cs.length + ' 处课程冲突');
+  let h = '<div class="conflict-card' + (opts.compact ? ' compact' : '') + '" role="alert">' +
+    '<div class="cf-head"><span class="cf-ico">⚠</span><span>' + esc(title) + '</span></div><div class="cf-items">';
+  cs.forEach(c => {
+    const a = c.a, b = c.b;
+    const s = Math.max(a.s, b.s), e = Math.min(a.e, b.e);
+    h += '<div class="cf-item"><b>' + WEEK_CN[c.day] + ' ' + hhmm(s) + '–' + hhmm(e) + '</b>：' +
+         esc(a.name) + ' ↔ ' + esc(b.name) + '</div>';
+  });
+  h += '</div><div class="cf-tip">' +
+       (opts.compact ? '两门课时间重叠，请到课表页修改时间或课程。'
+                     : '两门课在同一时间段重叠，请点对应课程改时间，或删掉其中一节。') +
+       '</div></div>';
+  return h;
+}
 
 /** 今天第几周（第 1 周从 8/31 开始） */
 function weekOf(date){
@@ -6021,6 +6132,8 @@ function viewHome(sit, card){
   // AI 助手入口放在最上面；答案之书可以在设置里关掉
   let out = viewAiStrip();
   if (state.settings.answerBook !== false) out += viewAnswerBook();
+  const todayCf = weekConflicts(state.week).filter(c => c.day === state.day);
+  if (todayCf.length) out += conflictListHtml(todayCf, {compact:true});
   if (!hasAnyCourse()){ out += viewEmptyHome(); out += viewNoteStrip(); return out; }
   if (mapFeatureOn() && !hasMap()){
     out += '<div class="emptybig"><div class="eb-ico">🗺</div><div class="eb-h">课表有了，还差地图</div>' +
@@ -6383,6 +6496,7 @@ function viewWeek(sit){
   };
 
   const finished = weekFinished(state.day, state.nowMin);
+  const conflicts = weekConflicts(state.week);
   let h = '<div class="sec-title"><b>第 ' + state.week + ' 周课表</b><span>点格子就能改</span></div>';
 
   // 周切换
@@ -6396,6 +6510,7 @@ function viewWeek(sit){
     h += '<div class="card tipcard">这周的课已经上完了。要不要切到第 ' + (state.week + 1) + ' 周？' +
          '<button class="btn btn-primary" data-act="week" data-v="1" data-go="1" style="margin-top:10px;padding:10px;width:100%">切到下周 ›</button></div>';
   }
+  if (conflicts.length) h += conflictListHtml(conflicts);
 
   h += '<div style="display:flex;gap:8px;margin-bottom:10px">' +
        '<button class="btn btn-primary" data-act="openImport" style="flex:1;padding:11px">导入 / 重导课表</button>' +
@@ -6452,11 +6567,14 @@ function viewWeek(sit){
     // 课（盖在格子上，点它 = 改这门课）
     bs.forEach(b => {
       const bd = (NODES[b.room] && NODES[b.room].b) || b.name || '';
-      const cls = bd === '思学楼' ? 't3' : (bd === '博学楼' ? 't1' : 't2');
+      const cf = conflicts.some(c => c.day === d &&
+        (coursesOverlap(b.s, b.e, c.a.s, c.a.e) || coursesOverlap(b.s, b.e, c.b.s, c.b.e)));
+      const cls = (bd === '思学楼' ? 't3' : (bd === '博学楼' ? 't1' : 't2')) + (cf ? ' conflict' : '');
       const top = yOf(b.s), bh = Math.max(13, yOf(b.e) - top);
       h += '<div class="blk ' + cls + '" data-act="courseEdit" data-d="' + d + '" data-s="' + b.s +
            '" style="top:' + top + 'px;height:' + bh + 'px">' +
-           esc(b.short) + (bh >= 34 ? '<small>' + esc(shortRoom(b)) + '</small>' : '') + '</div>';
+           esc(b.short) + (bh >= 34 ? '<small>' + esc(shortRoom(b)) + '</small>' : '') +
+           (cf ? '<span class="cflag" aria-label="课程冲突">!</span>' : '') + '</div>';
     });
     // 现在
     if (d === state.day && state.nowMin >= P[0][0] && state.nowMin <= P[P.length - 1][1]){
@@ -6504,12 +6622,53 @@ function openCourseSheet(day, startMin){
   const hit = list.filter(x => x[0] === startMin)[0];
   courseDraft = hit
     ? {day:day, s:startMin, e:hit[1], name:hit[2], roomId:hit[3], label:hit[6] || '',
-       weeks:hit[7] || ''}
-    : {day:day, s:startMin, e:periodEndFor(startMin), name:'', roomId:'', label:'', weeks:''};
+       weeks:hit[7] || '', conflictAck:false}
+    : {day:day, s:startMin, e:periodEndFor(startMin), name:'', roomId:'', label:'', weeks:'', conflictAck:false};
   renderCourseSheet();
   showSheet();
   const n = document.getElementById('cName');
   if (n) n.focus();
+}
+
+/** 正在编辑的课程与同一天其他课程的时间冲突（周次有交集才算） */
+function courseConflictList(day, start, end, weeks, excludeIdx){
+  const list = (state.timetable || {})[day] || [];
+  const out = [];
+  list.forEach((x, idx) => {
+    if (idx === excludeIdx) return;
+    if (!coursesOverlap(start, end, x[0], x[1])) return;
+    if (!weeksOverlap(weeks || '', x[7] || '')) return;
+    out.push({name:x[2] || '未命名课程', s:x[0], e:x[1], room:x[6] || ''});
+  });
+  return out;
+}
+
+function courseConflictSheetHtml(cs, ack){
+  if (!cs || !cs.length) return '';
+  return '<div class="conflict-card"><div class="cf-head"><span class="cf-ico">⚠</span><span>时间冲突：与 ' + cs.length + ' 门课重叠</span></div>' +
+    '<div class="cf-items">' + cs.map(c => '<div class="cf-item"><b>' + hhmm(c.s) + '–' + hhmm(c.e) + '</b>：' + esc(c.name) + '</div>').join('') + '</div>' +
+    '<div class="cf-tip">' + (ack ? '仍然保存会保留冲突，课表里会用红框和「!」标出。' : '可以返回改时间，或再点一次「仍然保存（有冲突）」；保存后课表里会标红。') + '</div></div>';
+}
+
+function readCourseSheetFields(){
+  const g = id => ((document.getElementById(id) || {}).value || '');
+  return {name:g('cName').trim(), roomTxt:g('cRoom').trim(), start:toMin(g('cStart')), end:toMin(g('cEnd')),
+          weeks:(g('cWeeks').trim() || String(defaultWeekNum()))};
+}
+
+function updateCourseConflictBox(){
+  const box = document.getElementById('courseConflictBox');
+  if (!box || !courseDraft) return;
+  const f = readCourseSheetFields();
+  let cs = [];
+  if (f.start != null && f.end != null && f.end > f.start){
+    const list = (state.timetable || {})[courseDraft.day] || [];
+    const oldIdx = list.findIndex(x => x[0] === courseDraft.s);
+    cs = courseConflictList(courseDraft.day, f.start, f.end, f.weeks, oldIdx);
+  }
+  box.innerHTML = cs.length ? courseConflictSheetHtml(cs, courseDraft.conflictAck) : '';
+  const btn = document.querySelector('#sheet [data-act="courseSave"]');
+  if (btn) btn.textContent = (cs.length && courseDraft.conflictAck) ? '仍然保存（有冲突）' : '存下';
 }
 
 function renderCourseSheet(){
@@ -6534,9 +6693,21 @@ function renderCourseSheet(){
   h += inp('cWeeks', '哪几周（留空 = ' + (isWkend ? '下一周 第' + dw + '周' : '这一周 第' + dw + '周') + '）',
            d.weeks, '比如 7-16 或 4,8-18；留空就是' + (isWkend ? '下周' : '这周'), 'text');
 
-  h += '<div class="btns" style="margin-top:16px"><button class="btn btn-primary" data-act="courseSave">存下</button>' +
+  const oldIdx = ((state.timetable || {})[d.day] || []).findIndex(x => x[0] === d.s);
+  const cs0 = courseConflictList(d.day, d.s, d.e, d.weeks || String(dw), oldIdx);
+  h += '<div id="courseConflictBox">' + (cs0.length ? courseConflictSheetHtml(cs0, d.conflictAck) : '') + '</div>';
+  h += '<div class="btns" style="margin-top:16px"><button class="btn btn-primary" data-act="courseSave">' +
+       ((cs0.length && d.conflictAck) ? '仍然保存（有冲突）' : '存下') + '</button>' +
        (exists ? '<button class="btn btn-ghost" data-act="courseDel">删掉</button>' : '') + '</div>';
   SHEET().innerHTML = h;
+  ['cName','cRoom','cStart','cEnd','cWeeks'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      if (courseDraft) courseDraft.conflictAck = false;
+      updateCourseConflictBox();
+    });
+  });
 }
 
 function saveCourseDraft(){
@@ -6556,14 +6727,24 @@ function saveCourseDraft(){
   const label = roomTxt || (NODES[roomId] ? nodeName(roomId) : '');
   state.timetable = state.timetable || cloneTT();
   const list = state.timetable[d.day] || (state.timetable[d.day] = []);
+  const oldIdx = list.findIndex(x => x[0] === d.s);
+  const cs = courseConflictList(d.day, start, end, weeks, oldIdx);
+  if (cs.length && !d.conflictAck){
+    d.conflictAck = true;
+    const box = document.getElementById('courseConflictBox');
+    if (box) box.innerHTML = courseConflictSheetHtml(cs, true);
+    const btn = document.querySelector('#sheet [data-act="courseSave"]');
+    if (btn) btn.textContent = '仍然保存（有冲突）';
+    toast('时间冲突：再点一次仍然保存');
+    return;
+  }
   // 先删掉原来这条（按开始时间对）
-  const i = list.findIndex(x => x[0] === d.s);
-  if (i >= 0) list.splice(i, 1);
+  if (oldIdx >= 0) list.splice(oldIdx, 1);
   list.push([start, end, name, roomId, '', name.slice(0, 4), label, weeks]);
   list.sort((a, b) => a[0] - b[0]);
   closeSheet();
   render();
-  toast('存下了');
+  toast(cs.length ? '存下了（仍有冲突，已标红）' : '存下了');
 }
 
 function deleteCourseDraft(){
@@ -8614,6 +8795,10 @@ function renderImportSheet(){
   }
   draft += '</div>';
 
+  // 草稿里的时间冲突：两门课在同一天、时间重叠
+  const dc = draftConflicts();
+  if (dc.length) draft += conflictListHtml(dc, {title:'已加入的课里有 ' + dc.length + ' 处时间冲突'});
+
   // ④ 对结果不满意：加一句提示词，让 AI 再改一次
   if (!STORE_BASIC && aiCfg().enabled && impDraft.length){
     draft += '<div class="impcard" style="margin-top:10px"><div class="impcard-h"><span class="impcard-n">4</span><b>让 AI 再改一次</b><small>可选</small></div>' +
@@ -9315,6 +9500,7 @@ function applyDraft(){
   Object.keys(tt).forEach(d => tt[d].sort((a, b) => a[0] - b[0]));
 
   state.timetable = tt;
+  const conflictCount = weekConflicts(fin.wk).length;
   const days = Object.keys(tt).map(Number).sort((a, b) => a - b);
   if (days.length) state.day = days[0];
   impDraft = []; impTextValue = ''; impPhotoData = null;
@@ -9327,6 +9513,7 @@ function applyDraft(){
   if (fin.filledWeeks) bits.push(fin.filledWeeks + ' 节没写周次，按第 ' + fin.wk + ' 周算');
   if (fin.dup) bits.push('去掉 ' + fin.dup + ' 节重复');
   if (fin.dropped) bits.push(fin.dropped + ' 节时间不全或不对，已跳过');
+  if (conflictCount) bits.push(conflictCount + ' 处课程冲突，已在课表标红');
   toast(bits.join('，'));
 }
 function legacyCopy(txt){
@@ -9424,7 +9611,11 @@ async function onAction(act, el, e){
   if (act === 'answerAgain'){ answerAgain(); return; }
   if (act === 'aiOpen'){ openAiAssistant(); return; }
   if (act === 'aiClose'){ closeAiAssistant(); return; }
-  if (act === 'openPrivacy'){ window.open(PRIVACY_URL, '_blank', 'noopener'); return; }
+  if (act === 'openPrivacy'){
+    if (typeof window.__openPrivacyPolicy === 'function') window.__openPrivacyPolicy();
+    else window.open(PRIVACY_URL, '_blank', 'noopener');
+    return;
+  }
   if (act === 'aiNew'){ aiNewChat(); return; }
   if (act === 'aiBack'){ state.aiChatId = null; aiPending = []; save(); renderAiPage(); return; }
   if (act === 'aiOpenChat'){ aiOpenChat(el.dataset.id); return; }
@@ -9791,7 +9982,15 @@ async function onAction(act, el, e){
     const room = document.getElementById('impRoom').value;
     impDraft.push({day:d, start, end, name, room, teacher:''});
     renderImportSheet();
-    toast('加了一节：' + name);
+    let addedMsg = '加了一节：' + name;
+    const myConf = draftConflicts().find(c =>
+      (c.a.name === name && c.a.s === start && c.a.e === end) ||
+      (c.b.name === name && c.b.s === start && c.b.e === end));
+    if (myConf){
+      const other = (myConf.a.name === name && myConf.a.s === start && myConf.a.e === end) ? myConf.b.name : myConf.a.name;
+      addedMsg += '（与 ' + other + ' 时间冲突）';
+    }
+    toast(addedMsg);
     return;
   }
   if (act === 'imp-del'){ impDraft.splice(+el.dataset.i, 1); renderImportSheet(); return; }
@@ -10289,40 +10488,323 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   <div class="pg-card">
     <div class="pg-kicker">拾尽校园事 · 使用前请阅读</div>
     <h2 id="pgTitle">欢迎使用拾尽校园事</h2>
-    <p>在开始使用前，请阅读并同意<a id="pgPolicyLink" href="https://16254472.github.io/campus-moments/privacy.html" target="_blank" rel="noopener">《隐私政策》</a>。</p>
+    <p>在开始使用前，请完整阅读并同意<button type="button" class="pg-linkbtn" id="pgPolicyLink">《隐私政策》</button>。只有读完整份政策，才能同意并进入。</p>
     <ul class="pg-points">
       <li>不需要注册账号，不接广告和统计 SDK</li>
       <li>课表、笔记、日志、背景图片等默认只保存在本机</li>
       <li id="pgPoint3">只有你主动点击联网功能并发送内容时，相关数据才会发给对应服务</li>
     </ul>
-    <p class="pg-fine">点击“同意并继续”，表示你已阅读并同意上述隐私政策。不同意将无法使用本应用。</p>
+    <p class="pg-fine">请点击“阅读隐私政策”，滑到页面底部后选择“我已阅读并同意，继续使用”。不同意将无法使用本应用。</p>
     <div class="pg-row">
       <button class="pg-decline" id="pgDecline" type="button">不同意并退出</button>
-      <button class="pg-agree" id="pgAgree" type="button">同意并继续</button>
+      <button class="pg-agree" id="pgOpenPolicy" type="button">阅读隐私政策</button>
+    </div>
+  </div>
+</div>
+<div class="pp-gate" id="privacyPolicy" hidden role="dialog" aria-modal="true" aria-labelledby="ppTitle">
+  <div class="pp-card">
+    <div class="pp-head">
+      <div style="flex:1;min-width:0">
+        <div class="pp-kicker">拾尽校园事 · 内嵌隐私政策</div>
+        <div class="pp-title" id="ppTitle">隐私政策</div>
+        <div class="pp-sub" id="ppSub">请完整阅读；阅读到页面底部后才能同意并继续。</div>
+      </div>
+      <button class="pp-x" id="ppClose" type="button" aria-label="关闭隐私政策">✕</button>
+    </div>
+    <div class="pp-scroll" id="ppScroll" tabindex="0">
+      <div class="pp-body" id="policyContent">
+<!-- PRIVACY_POLICY_START -->
+<div class="card">
+    <strong>摘要：</strong>App 本身不设账号、不建服务器、不接广告、不接统计 SDK，课表、地图、笔记、聊天记录、背景图片和 AI Key 默认只保存在你的设备上。只有你在 AI 助手里主动发送内容，并且已经开启 AI 直连时，相关内容才会发送给你自己填写的第三方 AI 服务商；通知由系统在本机发出。
+  </div>
+
+  
+
+  
+<h2 id="s1">1. 我们是谁</h2>
+  
+<p>本政策适用于「拾尽校园事」（项目名：<strong>campus-moments</strong>）的 HarmonyOS、Android、Web 和 PWA 版本。</p>
+  
+<p>本项目为独立开发的校园工具，不以收集个人信息为目的。开发者联系方式见本政策第 12 节。</p>
+
+  
+<h2 id="s2">2. 本政策覆盖什么</h2>
+  
+<p>本政策说明：</p>
+  
+<ul>
+    <li>App 会在本机保存哪些数据</li>
+    <li>你主动使用 AI 时，哪些内容会离开设备</li>
+    <li>App 会调用哪些系统权限</li>
+    <li>你如何查看、导出、删除自己的数据</li>
+    <li>你如何撤回 AI 授权</li>
+  </ul>
+
+  
+<h2 id="s3">3. App 在本机保存什么</h2>
+  
+<p>以下数据保存在你的设备本地：</p>
+  
+<ul>
+    <li>课表、课程名称、时间、教室、教师、周次、单双周设置</li>
+    <li>作息时间、学期设置</li>
+    <li>校园地图：点位、楼栋、连路、比例尺、当前位置</li>
+    <li>课堂笔记：标题、正文、学科、图片</li>
+    <li>课前提醒设置、任务、日志、统计</li>
+    <li>主题、界面设置、背景图片及背景调整参数</li>
+    <li>课前提醒、日志提醒的设置与已提醒记录</li>
+    <li>AI 服务商地址、模型名称、API Key</li>
+    <li>AI 聊天记录</li>
+  </ul>
+  
+<p>网页版使用浏览器 localStorage 保存，键名为 <code>kejian.blank.v1</code>。Android / HarmonyOS 壳使用 WebView 的本地存储。</p>
+  
+<p>这些数据不会上传到开发者服务器。卸载 App、清除站点数据或在设置中「清空本地数据」即删除。</p>
+  
+<p>通知由 HarmonyOS 或浏览器在本机展示，开发者不运营远程推送服务器。</p>
+
+  
+<h2 id="s4">4. 图片、文件和拍照</h2>
+  
+<p>在 AI 聊天、课堂笔记、课表导入、校园地图生成中，你可以主动选择图片或文件。</p>
+  
+<p>背景图片同样只在本机读取和压缩；无论是否关闭背景，都不会上传。PDF、Excel、Word、CSV 等文档先在本机解析，只有你主动把解析结果发给 AI 时，相应文字或扫描页预览才会离开设备。</p>
+  
+<p>处理方式：</p>
+  
+<ol>
+    <li>点击「图片」「文件」「拍照」后，由系统文件选择器或系统相机选择器让你选择内容</li>
+    <li>App 只读取你本次选中的文件，用于预览、笔记保存或 AI 识别</li>
+    <li>笔记中的图片、背景图片会保存到本机</li>
+    <li>选图后可以先在本机裁剪、调输出尺寸、用马克笔圈画、打马赛克；图片处理不会上传，也不调用图片生成或图片编辑模型</li>
+    <li>只有你主动点击发送给 AI 时，处理后的图片/文件才会发送给你填写的视觉模型</li>
+    <li>App 不会在后台扫描相册，也不会读取你未选择的文件</li>
+  </ol>
+  
+<p>权限说明：</p>
+  
+<ul>
+    <li>App 不申请 <code>ohos.permission.CAMERA</code>，不直接调用相机 API</li>
+    <li>App 不申请 <code>ohos.permission.READ_IMAGEVIDEO</code> / <code>WRITE_IMAGEVIDEO</code></li>
+    <li>App 不申请存储 / 文件读写权限</li>
+    <li>拍照和选图由系统选择器完成，系统只把本次选中的文件授权给 App</li>
+    <li>如果你拒绝系统选择器或相机，App 不会获得任何图片</li>
+  </ul>
+
+  
+<h2 id="s5">5. App 调用哪些权限</h2>
+  
+<p>HarmonyOS HAP 只声明：</p>
+  
+<pre>ohos.permission.INTERNET</pre>
+  
+<p>Android APK 只声明：</p>
+  
+<pre>android.permission.INTERNET</pre>
+  
+<p>INTERNET 仅用于你在 AI 助手里主动发起请求时连接你填写的 AI 服务商。</p>
+  
+<p>App 不申请：</p>
+  
+<ul>
+    <li>定位</li>
+    <li>相机</li>
+    <li>麦克风</li>
+    <li>通讯录</li>
+    <li>日历</li>
+    <li>电话</li>
+    <li>短信</li>
+    <li>存储 / 文件读写</li>
+    <li>通知（HAP 不声明通知权限；课前/日志提醒由系统授权框单独开启）</li>
+    <li>后台位置</li>
+    <li>运动数据</li>
+    <li>剪贴板读取</li>
+  </ul>
+  
+<p>说明：</p>
+  
+<ul>
+    <li>「我在这 / 我现在在哪」是手动选择位置，不读取 GPS</li>
+    <li>「复制提示词 / 配置」只在你点击时写入剪贴板，不读取剪贴板</li>
+    <li>网页 / PWA 的「通知」需要你在浏览器里主动授权</li>
+    <li>HarmonyOS 的课前提醒和日志提醒使用系统本地通知；首次开启时由系统弹授权框，拒绝后 App 内仍会显示提醒</li>
+  </ul>
+
+  
+<h3>通知与提醒</h3>
+  
+<p>课前提醒和日志提醒由 App 在本机计算时间，并通过系统通知或 App 内横幅显示。通知内容只包含课程/日志名称、时间和地点等本地信息，不经过开发者服务器，也不用于广告或统计。</p>
+  
+<p>你可以在「我的」里分别关闭课前提醒和日志提醒；通知权限可以随时在系统设置里关闭。</p>
+
+  
+<h2 id="s6">6. AI 直连与第三方共享</h2>
+  
+<p>AI 直连默认关闭，不内置 API Key。</p>
+  
+<p>只有同时满足以下条件时才会联网：</p>
+  
+<ol>
+    <li>你已经在设置里打开 AI 直连</li>
+    <li>你填写了 AI 服务商地址、模型和 API Key</li>
+    <li>你主动在聊天里发送文字、图片或文件</li>
+  </ol>
+  
+<p>发送给第三方 AI 服务商的内容可能包括：</p>
+  
+<ul>
+    <li>你输入的聊天文字</li>
+    <li>你主动附加的图片或文件</li>
+    <li>为你回答问题而附带的课表、地图、笔记上下文</li>
+    <li>你主动发送的处理后图片</li>
+    <li>用于身份验证的 API Key</li>
+  </ul>
+  
+<p>这些内容由你选择的 AI 服务商处理，适用其服务条款和隐私政策。开发者不运营 AI 服务，不接收、不存储这些请求内容。</p>
+  
+<p>你可以选择本地运行的 Ollama / LM Studio，也可以选择云端服务商。云端服务商可能在境外处理数据，请根据其政策自行判断。</p>
+  
+<p>App 不出售你的数据，不向广告商共享数据，不接入第三方统计 / 广告 SDK。</p>
+
+  
+<h2 id="s7">7. 数据存储地点与期限</h2>
+  
+<ul>
+    <li>课表、笔记、地图、背景图片、通知记录、聊天记录、AI Key：只存在你的设备</li>
+    <li>开发者服务器：没有，因此没有开发者侧存储期限</li>
+    <li>第三方 AI 服务商：按其隐私政策保存，开发者无法控制</li>
+    <li>本机数据保存到你主动删除、清空数据或卸载 App</li>
+    <li>导出的 JSON 备份由你自行保管</li>
+  </ul>
+
+  
+<h2 id="s8">8. 你的权利</h2>
+  
+<p>你可以在 App 内：</p>
+  
+<ul>
+    <li>查看和修改课表、笔记、地图</li>
+    <li>导出 JSON 备份</li>
+    <li>删除单条笔记、课程、地点、背景图片</li>
+    <li>关闭课前提醒 / 日志提醒，或在系统设置里关闭通知权限</li>
+    <li>在设置里「清空本地数据」</li>
+    <li>关闭 AI 直连，撤回对第三方 AI 的授权</li>
+    <li>删除或更换 AI API Key</li>
+  </ul>
+  
+<p>由于 App 没有账号，开发者无法远程查看、修改或删除你的本机数据；需要你自行操作设备。</p>
+
+  
+<h2 id="s9">9. 未成年人</h2>
+  
+<p>App 面向大学生和校园用户，年龄分级为 8+。未成年人应在监护人指导下使用。App 不会主动收集未成年人的个人信息；AI 功能由用户自行开启，监护人应指导未成年人不要向 AI 发送敏感信息。</p>
+
+  
+<h2 id="s10">10. 数据安全</h2>
+  
+<ul>
+    <li>数据主要保存在本机，减少集中泄露风险</li>
+    <li>API Key 只存本机，不写入公开仓库</li>
+    <li>请不要把备份文件、截图或 Key 上传到公开 Issue</li>
+    <li>设备丢失、系统被攻破或你主动分享数据时，开发者无法保证第三方环境的安全</li>
+    <li>第三方 AI 服务商的安全性由其自身负责</li>
+  </ul>
+
+  
+<h2 id="s11">11. 政策更新</h2>
+  
+<p>如果功能、权限或数据处理方式发生变化，会更新本页面和生效日期。重大变更会在 App 内或应用市场更新说明中提示。</p>
+
+  
+<h2 id="s12">12. 联系我们</h2>
+  
+<p>隐私相关问题、数据权利请求或投诉，可以通过以下方式联系：</p>
+  
+<ul>
+    <li>邮箱：<a href="mailto:yatuoli520@outlook.com">yatuoli520@outlook.com</a></li>
+    <li>项目 Issue：<a href="https://github.com/16254472/campus-moments/issues">https://github.com/16254472/campus-moments/issues</a></li>
+    <li>应用市场开发者联系方式：以华为应用市场应用详情页公示的开发者为联系方式</li>
+  </ul>
+  
+<p>我们会在合理期限内回复。</p>
+
+  
+<h2 id="s13">13. 答案之书的来源与代码</h2>
+  
+<p>「答案之书」是应用内置的本地趣味互动功能。功能名称属于常见的“答案之书”问答玩法；本应用内置的 52 条短句由本项目自行编写和整理，未使用第三方题库，也未复制第三方受版权保护的文案。</p>
+  
+<p><strong>来源代码：</strong>本项目开源仓库 <a href="https://github.com/16254472/campus-moments">github.com/16254472/campus-moments</a> 的 <code>index.html</code>。答案数据位于 <code>ANSWERS</code> 数组；展示与抽取逻辑位于 <code>answerOfDay()</code>、<code>viewAnswerBook()</code>、<code>openAnswerBook()</code>、<code>answerAgain()</code> 等函数。项目代码采用 MIT License，详见仓库 <code>LICENSE</code> 文件。</p>
+  
+<p>答案之书完全在本机运行，不需要联网，也不调用 AI、不收集或上传你的问题、点击或选择。它只按本地日期或随机数从固定短句里抽取一条，仅供娱乐和参考，不构成建议或承诺。若后续引入第三方文案或代码，会在本节和项目仓库中注明来源与许可。</p>
+
+  
+<hr>
+  
+<p class="small">本政策仅说明「拾尽校园事」的数据处理方式，不构成对第三方 AI 服务商行为的承诺。</p>
+
+<!-- PRIVACY_POLICY_END -->
+      </div>
+      <div class="pp-end" id="ppEnd">— 已经到底了 —</div>
+    </div>
+    <div class="pp-foot">
+      <div class="pp-hint" id="ppHint">请向上滑动，阅读完整隐私政策</div>
+      <button class="pp-read" id="ppReadAgree" type="button" disabled>我已阅读并同意，继续使用</button>
     </div>
   </div>
 </div>
 <script>
-/* 首次启动隐私提示：同意后才进入应用。 */
+/* 首次启动隐私提示：完整阅读内嵌隐私政策，滑到底部后才能同意并进入。 */
 (function(){
   const KEY = 'campus.privacy.consent.v1';
   const gate = document.getElementById('privacyGate');
-  if (!gate) return;
-  let ok = false;
-  try { ok = localStorage.getItem(KEY) === '1'; } catch(e){}
-  if (ok){ gate.hidden = true; return; }
-  const policy = window.__STORE_BASIC__
-    ? 'https://16254472.github.io/campus-moments/privacy-store.html'
-    : 'https://16254472.github.io/campus-moments/privacy.html';
-  const link = document.getElementById('pgPolicyLink');
-  if (link) link.href = policy;
+  const policyGate = document.getElementById('privacyPolicy');
+  const scroll = document.getElementById('ppScroll');
+  const readBtn = document.getElementById('ppReadAgree');
+  const hint = document.getElementById('ppHint');
+  const sub = document.getElementById('ppSub');
+  if (!gate || !policyGate || !scroll || !readBtn) return;
   if (window.__STORE_BASIC__){
     const p3 = document.getElementById('pgPoint3');
     if (p3) p3.textContent = '应用市场基础版不包含 AI 功能，不会上传你的课表、笔记或日志';
   }
-  gate.hidden = false;
-  document.getElementById('pgAgree').addEventListener('click', function(){
+  let ok = false;
+  try { ok = localStorage.getItem(KEY) === '1'; } catch(e){}
+  let mode = 'consent';
+  function atBottom(){
+    return scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight <= 12;
+  }
+  function syncReadState(){
+    if (mode !== 'consent') return;
+    const bottom = atBottom();
+    readBtn.disabled = !bottom;
+    if (bottom){
+      hint.textContent = '已阅读到页面底部，可以同意并继续';
+      hint.classList.add('ok');
+    } else {
+      hint.textContent = '请继续向上滑动，阅读到页面底部';
+      hint.classList.remove('ok');
+    }
+  }
+  function openPolicy(m){
+    mode = m || 'consent';
+    policyGate.hidden = false;
+    scroll.scrollTop = 0;
+    readBtn.disabled = mode === 'consent';
+    readBtn.textContent = mode === 'view' ? '关闭' : '我已阅读并同意，继续使用';
+    hint.textContent = mode === 'view' ? '查看隐私政策；点“关闭”返回' : '请向上滑动，阅读完整隐私政策';
+    hint.classList.toggle('ok', mode === 'view');
+    sub.textContent = mode === 'view' ? '你可以随时在这里查看完整隐私政策。' : '请完整阅读；阅读到页面底部后才能同意并继续。';
+    setTimeout(syncReadState, 80);
+  }
+  scroll.addEventListener('scroll', syncReadState, {passive:true});
+  document.getElementById('pgOpenPolicy').addEventListener('click', function(){ openPolicy('consent'); });
+  document.getElementById('pgPolicyLink').addEventListener('click', function(){ openPolicy('consent'); });
+  document.getElementById('ppClose').addEventListener('click', function(){ policyGate.hidden = true; });
+  readBtn.addEventListener('click', function(){
+    if (mode === 'view'){ policyGate.hidden = true; return; }
+    if (readBtn.disabled) return;
     try { localStorage.setItem(KEY, '1'); } catch(e){}
+    policyGate.hidden = true;
     gate.hidden = true;
   });
   document.getElementById('pgDecline').addEventListener('click', function(){
@@ -10331,6 +10813,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     }
     document.body.innerHTML = '<div style="padding:48px 24px;font-family:system-ui,sans-serif;line-height:1.8;color:#2b2620">需要同意隐私政策后才能使用「拾尽校园事」。<br><br>你可以关闭此页面后重新打开。</div>';
   });
+  window.__openPrivacyPolicy = function(){ openPolicy('view'); };
+  if (ok){ gate.hidden = true; } else { gate.hidden = false; }
 })();
 </script>
 </body>
