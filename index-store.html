@@ -210,10 +210,12 @@ svg{display:block}
 .daycol .dl{text-align:center;font-size:10.5px;color:var(--gray);padding:5px 0 4px}
 .daycol .dl b{color:var(--ink);font-weight:700}
 .daycol.on{background:#FDF0E8}
-.blk{position:absolute;left:3px;right:3px;border-radius:7px;padding:4px 4px;font-size:9.5px;line-height:1.25;overflow:hidden;
-  background:var(--acc);color:var(--paper);font-weight:600}
-.blk.t3{background:#1C2A33}.blk.t1{background:#123B38}.blk.t2{background:#3A2E2A}
-.blk small{display:block;font-weight:400;opacity:.6;font-size:8.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk{position:absolute;left:3px;right:3px;border-radius:8px;padding:4px 5px;font-size:9.5px;line-height:1.25;overflow:hidden;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--acc) 30%,var(--paper)),color-mix(in srgb,var(--acc) 14%,var(--paper)));
+  color:color-mix(in srgb,var(--acc-d) 66%,#1E1A15);font-weight:700;
+  border:1px solid color-mix(in srgb,var(--acc) 38%,transparent);border-left:3px solid var(--acc);
+  box-shadow:0 5px 12px -10px color-mix(in srgb,var(--acc-d) 45%,transparent)}
+.blk small{display:block;font-weight:600;opacity:.66;font-size:8.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit}
 .gapz{position:absolute;left:3px;right:3px;border-radius:5px;background:rgba(255,90,45,.16)}
 .nowline{position:absolute;left:0;right:0;height:1.5px;background:var(--acc);z-index:4}
 .nowline::before{content:"";position:absolute;left:-3px;top:-2.5px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
@@ -1157,6 +1159,37 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 .blk.conflict{outline:2px solid #D93025;outline-offset:-2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 0 0 2px rgba(217,48,37,.22)}
 .cflag{position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#D93025;color:#fff;
   font-size:9px;line-height:13px;text-align:center;font-weight:800;pointer-events:none}
+
+/* ---------- 主题字体：标题 / 标签 / 数字用主题色，正文内容保持近黑 ---------- */
+.hdr .date b,.hdr .greet,.hdr .chip-time,
+.sec-title b,.emptybig .eb-h,.bookstrip .bs-txt b,
+.sheet-title b,.impcard-h b,.weekbar b,.weekbar button,
+.setrow .l,.subjrow b,.stat .v,.ng-title,.subjrow b,
+.pg-card h2,.pp-title,.period-count b,.pseg-head,
+.hero:not(.class) .big,.hero:not(.class) .bigline b,
+.hero:not(.class) .place .tl b{color:var(--acc-d)}
+.hdr .chip-time{border-color:color-mix(in srgb,var(--acc) 38%,var(--line));background:color-mix(in srgb,var(--paper) 80%,var(--acc-l))}
+.btn-ghost{color:var(--acc-d);border-color:color-mix(in srgb,var(--acc) 30%,var(--line))}
+.tab.on{color:var(--acc-d)}
+.tab.on svg{stroke:var(--acc)}
+.hero:not(.class) .pill{background:var(--acc-l);color:var(--acc-d)}
+.hero:not(.class) .pill.line{background:transparent;color:var(--acc-d);border-color:color-mix(in srgb,var(--acc) 30%,var(--line))}
+.period-count{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid color-mix(in srgb,var(--acc) 26%,var(--line));
+  background:color-mix(in srgb,var(--acc-l) 52%,var(--paper));border-radius:16px;padding:11px 12px;margin:8px 0 4px}
+.period-count b{display:block;font-size:13px;font-weight:800}
+.period-count small{display:block;font-size:10.5px;color:var(--gray);margin-top:2px;line-height:1.45}
+.pcount-hint{font-size:11px;line-height:1.55;color:var(--gray);margin:4px 0 8px}
+.pseg-head{font-size:11px;font-weight:800;letter-spacing:.08em;margin:10px 0 5px;display:flex;align-items:center;gap:6px}
+.pseg-head::after{content:"";height:1px;flex:1;background:color-mix(in srgb,var(--acc) 24%,var(--line))}
+.ttrow>div:first-child{color:var(--acc-d)!important;font-weight:700}
+.period-count .stepper button:disabled{opacity:.35}
+.ttedit{background:rgba(255,255,255,.56);border:1px solid var(--line);border-radius:15px;padding:10px;margin-bottom:8px}
+.ttedit .tt-name{width:100%;box-sizing:border-box;padding:10px 11px;border-radius:11px;border:1px solid var(--line);background:var(--white);font:inherit;font-size:14px;color:var(--ink)}
+.ttedit .tt-times{display:flex;gap:8px;margin-top:7px}
+.ttedit .tt-times label{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:var(--gray)}
+.ttedit .tt-times input{width:100%;min-width:0;box-sizing:border-box;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:var(--white);font:inherit;font-size:14px;color:var(--ink)}
+.liquid-glass .ttedit{background:linear-gradient(145deg,rgba(255,255,255,.58),rgba(255,255,255,.26));border-color:rgba(255,255,255,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.94)}
+.liquid-glass .ttedit input{background:rgba(255,255,255,.56);border-color:rgba(255,255,255,.86)}
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#FF5A2D">
@@ -2717,8 +2750,9 @@ function dayParts(){
       const k = Math.max(0, Math.min(P.length - 2, Number(i)));
       return which === 'start' ? P[k][1] : P[k + 1][0];
     };
-    const noonGap = (dp.noonGap == null) ? 3 : Number(dp.noonGap);
-    const eveGap  = (dp.eveGap  == null) ? 7 : Number(dp.eveGap);
+    const noonGap = Math.max(0, Math.min(P.length - 2, dp.noonGap == null ? 3 : Number(dp.noonGap) || 0));
+    // 默认：最后一个上午节（第 4 节）之后、最后一个下午节之后（标准 4 节下午时是第 8 节后）
+    const eveGap  = Math.max(0, Math.min(P.length - 2, dp.eveGap == null ? P.length - 4 : Number(dp.eveGap) || 0));
     return {
       wake: Number(dp.wake) || fallback.wake,
       noon: gapAt(noonGap, 'start'),
@@ -3342,9 +3376,9 @@ function applyTheme(){
   r.setProperty('--paper', t.paper);
   r.setProperty('--soft', t.soft);
   r.setProperty('--line', t.line);
-  // 主文字、次要文字跟着纸色微调；字体不随主题变
-  r.setProperty('--ink', t.ink || '#1E1A15');
-  r.setProperty('--ink2', t.ink2 || '#3A332B');
+  // 正文内容保持近黑，不随主题变彩；主题色只用于标题、标签、数字和强调元素
+  r.setProperty('--ink', '#1F1B17');
+  r.setProperty('--ink2', '#3B342D');
   r.setProperty('--gray', t.gray || '#7A7268');
   r.setProperty('--gray2', t.gray2 || '#A39A8F');
   // 主题只改变颜色与纸色；字体保持统一，换颜色不会顺手把正文换成另一种字。
@@ -5728,10 +5762,10 @@ async function importBackupFile(input){
 function applyBackup(b){
   // 课表 / 作息 / 任务
   state.timetable = b.timetable ? (sanitizeTT(b.timetable) || {}) : {};
-  if (Array.isArray(b.periods) && b.periods.length === PERIODS.length){
+  if (Array.isArray(b.periods) && b.periods.length >= 8 && b.periods.length <= 14){
     const ps = b.periods.map(x => Array.isArray(x) ? [Number(x[0]), Number(x[1])] : null)
       .filter(x => x && isFinite(x[0]) && isFinite(x[1]) && x[1] > x[0]);
-    if (ps.length === PERIODS.length) state.periods = ps;
+    if (ps.length >= 8 && ps.length <= 14) state.periods = ps;
   }
   if (Array.isArray(b.tasks) && b.tasks.length){
     state.tasks = b.tasks.filter(t => t && t.name && isFinite(Number(t.m)))
@@ -6579,11 +6613,15 @@ function shortRoom(b){
 function viewWeek(sit){
   const P = periodsNow();
   const ROW = 30, HEAD = 18, GAP = 9, NOON = 24, EVE = 24;
+  const AFTERNOON = Math.max(1, P.length - 7);   // 上午 4 节 + 晚上 3 节固定，其余是下午
+  const EVE_IDX = P.length - 3;                  // 晚上第一节
+  const breakBefore = new Set([2]);              // 上午第 3 节前
+  for (let k = 2; k < AFTERNOON; k += 2) breakBefore.add(4 + k);   // 下午每个大节之间
   const tops = []; let y = HEAD;
   P.forEach((p, i) => {
-    if (i === 2 || i === 6) y += GAP;      // 两个大节之间休息 15 分钟
+    if (breakBefore.has(i)) y += GAP;      // 两个大节之间休息 15 分钟
     if (i === 4) y += NOON;                 // 中午 12:00–14:00
-    if (i === 8) y += EVE;                  // 下午 / 晚上隔开
+    if (i === EVE_IDX) y += EVE;            // 下午 / 晚上隔开
     tops.push(y); y += ROW;
   });
   const total = y + 4;
@@ -6634,7 +6672,7 @@ function viewWeek(sit){
   h += '<div style="flex:0 0 ' + AXW + 'px"></div>';
   for (let d = 1; d <= 7; d++){
     h += '<div style="flex:0 0 ' + DAYW + 'px;text-align:center;font-size:10px;' +
-         (d === state.day ? 'color:var(--ink);font-weight:700' : 'color:var(--gray)') + '">' + WEEK_CN[d] + '</div>';
+         (d === state.day ? 'color:var(--acc-d);font-weight:800' : 'color:color-mix(in srgb,var(--acc-d) 56%,var(--gray));font-weight:600') + '">' + WEEK_CN[d] + '</div>';
   }
   h += '</div>';
 
@@ -6643,12 +6681,13 @@ function viewWeek(sit){
   h += '<div style="flex:0 0 ' + AXW + 'px;position:relative;font-size:8.5px;color:var(--gray2)">';
   P.forEach((p, i) => {
     h += '<div style="position:absolute;top:' + tops[i] + 'px;left:0;right:2px;text-align:right;line-height:1.1">'
-       + '<b style="color:var(--ink);font-size:9.5px">' + (i + 1) + '</b> ' + hhmm(p[0]) + '</div>';
+       + '<b style="color:var(--acc-d);font-size:9.5px">' + (i + 1) + '</b> ' + hhmm(p[0]) + '</div>';
   });
-  h += '<div style="position:absolute;top:' + (tops[2] - GAP + 1) + 'px;left:0;right:2px;text-align:right;font-size:8px;color:var(--acc)">15′</div>';
-  h += '<div style="position:absolute;top:' + (tops[6] - GAP + 1) + 'px;left:0;right:2px;text-align:right;font-size:8px;color:var(--acc)">15′</div>';
-  h += '<div style="position:absolute;top:' + (tops[4] - NOON + 4) + 'px;left:0;right:2px;text-align:right;font-size:8px;color:var(--gray2)">中午</div>';
-  h += '<div style="position:absolute;top:' + (tops[8] - EVE + 4) + 'px;left:0;right:2px;text-align:right;font-size:8px;color:var(--gray2)">晚饭</div>';
+  breakBefore.forEach(i => {
+    h += '<div style="position:absolute;top:' + (tops[i] - GAP + 1) + 'px;left:0;right:2px;text-align:right;font-size:8px;color:var(--acc)">15′</div>';
+  });
+  h += '<div style="position:absolute;top:' + (tops[4] - NOON + 4) + 'px;left:0;right:2px;text-align:right;font-size:8px;color:var(--acc-d);opacity:.72">中午</div>';
+  h += '<div style="position:absolute;top:' + (tops[EVE_IDX] - EVE + 4) + 'px;left:0;right:2px;text-align:right;font-size:8px;color:var(--acc-d);opacity:.72">晚饭</div>';
   h += '</div>';
 
   // 七天
@@ -6659,13 +6698,13 @@ function viewWeek(sit){
     // 中午带 / 晚饭带
     h += '<div style="position:absolute;left:2px;right:2px;top:' + (tops[4] - NOON) + 'px;height:' + (NOON - 2) +
          'px;border-radius:4px;background:rgba(18,23,31,.055)"></div>';
-    h += '<div style="position:absolute;left:2px;right:2px;top:' + (tops[8] - EVE) + 'px;height:' + (EVE - 2) +
+    h += '<div style="position:absolute;left:2px;right:2px;top:' + (tops[EVE_IDX] - EVE) + 'px;height:' + (EVE - 2) +
          'px;border-radius:4px;background:rgba(18,23,31,.055)"></div>';
     // 空档
     gs.forEach(g => {
       const top = yOf(g.s), bot = yOf(g.e);
       if (bot - top > 2) h += '<div style="position:absolute;left:2px;right:2px;top:' + top + 'px;height:' + (bot - top) +
-        'px;border-radius:4px;background:rgba(255,90,45,.20)"></div>';
+        'px;border-radius:4px;background:color-mix(in srgb,var(--acc) 22%,transparent)"></div>';
     });
     // 点空白格子 → 加课
     P.forEach((pp, i) => {
@@ -6673,10 +6712,9 @@ function viewWeek(sit){
     });
     // 课（盖在格子上，点它 = 改这门课）
     bs.forEach(b => {
-      const bd = (NODES[b.room] && NODES[b.room].b) || b.name || '';
       const cf = conflicts.some(c => c.day === d &&
         (coursesOverlap(b.s, b.e, c.a.s, c.a.e) || coursesOverlap(b.s, b.e, c.b.s, c.b.e)));
-      const cls = (bd === '思学楼' ? 't3' : (bd === '博学楼' ? 't1' : 't2')) + (cf ? ' conflict' : '');
+      const cls = (cf ? 'conflict' : '');
       const top = yOf(b.s), bh = Math.max(13, yOf(b.e) - top);
       h += '<div class="blk ' + cls + '" data-act="courseEdit" data-d="' + d + '" data-s="' + b.s +
            '" style="top:' + top + 'px;height:' + bh + 'px">' +
@@ -6707,7 +6745,15 @@ function weekFinished(day, nowMin){
 }
 
 /* ---------- 5.7 课表编辑：点格子改课 / 课时表 / 日志 ---------- */
-const periodsNow = () => (state && state.periods && state.periods.length === PERIODS.length ? state.periods : PERIODS);
+/** 当前作息：上午 4 节 + 可变下午节数 + 晚上 3 节；允许 8–14 节。 */
+const periodsNow = () => {
+  const p = state && state.periods;
+  if (Array.isArray(p) && p.length >= 8 && p.length <= 14 &&
+      p.every(x => Array.isArray(x) && x.length >= 2 && Number.isFinite(x[0]) && Number.isFinite(x[1]) && x[1] > x[0])) {
+    return p;
+  }
+  return PERIODS;
+};
 const toMin = (txt) => {
   const m = String(txt || '').match(/^(\d{1,2}):(\d{2})$/);
   return m ? (+m[1]) * 60 + (+m[2]) : null;
@@ -6869,23 +6915,58 @@ let ttDraft = null, ttMode = 'course';
 
 function openTimetableSheet(){
   ttDraft = JSON.parse(JSON.stringify(state.timetable || {}));
+  periodDraft = periodsNow().map(p => p.slice());
   renderTimetableSheet();
   showSheet();
 }
 
+let periodDraft = null;
+let periodHeadHtml = '';
+function periodAfternoonCount(ps){ return Math.max(1, (ps || periodsNow()).length - 7); }
+function periodLabelFor(i, total){
+  if (i < 4) return '上午';
+  if (i < total - 3) return '下午';
+  return '晚上';
+}
+
+/** 读取当前作息弹层里已填的时间（用于加减下午节数前不丢输入） */
+function readPeriodInputs(){
+  const ps = (periodDraft || periodsNow()).map(x => x.slice());
+  const rows = Array.from(SHEET().querySelectorAll('.ttrow'));
+  rows.forEach((r, idx) => {
+    if (!ps[idx]) return;
+    const se = r.querySelector('.tp-start'), ee = r.querySelector('.tp-end');
+    const s = toMin(se && se.value), e = toMin(ee && ee.value);
+    if (s != null && e != null && e > s) ps[idx] = [s, e];
+  });
+  return ps;
+}
+
 function renderPeriodTable(head){
-  const ps = periodsNow();
+  if (!periodDraft) periodDraft = periodsNow().map(p => p.slice());
+  periodHeadHtml = head;
+  const ps = periodDraft;
+  const n = periodAfternoonCount(ps);
   let h = head;
-  h += '<div style="font-size:11.5px;color:var(--gray);margin-bottom:10px">第 1–' + ps.length +
-       ' 节几点开始、几点结束。改完点「存下」，课表和空档会按新作息重算。</div>';
+  h += '<div class="period-count"><div><b>下午课数量</b><small>上午 4 节 · 下午 ' + n + ' 节 · 晚上 3 节；上午、晚上节数固定</small></div>' +
+       '<div class="stepper"><button type="button" data-act="periodAfternoon" data-d="-1"' + (n <= 1 ? ' disabled' : '') + '>−</button>' +
+       '<span class="v">' + n + ' 节</span>' +
+       '<button type="button" data-act="periodAfternoon" data-d="1"' + (n >= 7 ? ' disabled' : '') + '>+</button></div></div>';
+  h += '<div class="pcount-hint">加减只增删「下午」的节次；每一节的开始 / 结束时间都能在下面继续改，改完点「存下」。</div>';
+  h += '<div class="period-list">';
+  let lastSeg = '';
   ps.forEach((p, i) => {
+    const seg = periodLabelFor(i, ps.length);
+    if (seg !== lastSeg){ h += '<div class="pseg-head">' + seg + '</div>'; lastSeg = seg; }
     h += '<div class="ttrow"><div style="flex:0 0 30px;font-size:12px;color:var(--gray)">' + (i + 1) + '</div>' +
          '<input class="tp-start" type="time" data-i="' + i + '" value="' + hhmm(p[0]) + '" style="flex:1 1 0">' +
          '<span style="color:var(--gray2)">—</span>' +
          '<input class="tp-end" type="time" data-i="' + i + '" value="' + hhmm(p[1]) + '" style="flex:1 1 0"></div>';
   });
+  h += '</div>';
   h += '<div class="btns" style="margin-top:16px"><button class="btn btn-primary" data-act="periodsSave">存下</button>' +
        '<button class="btn btn-ghost" data-act="periodsReset">恢复默认</button></div>';
+  h += '<div class="aimap-note">这里只改「第几节几点上下课」；已加的课按具体起止时间显示，不会自动挪动。要改某门课的时间，用「改时间 → 每节课的时间」，或直接点课表里的课程。</div>';
   SHEET().innerHTML = h;
   return null;
 }
@@ -6897,19 +6978,22 @@ function renderTimetableSheet(){
   let h = '<div class="sheet-title"><b>时间设置</b><button class="x" data-act="closeSheet">✕</button></div>' + seg;
   if (ttMode === 'period') return renderPeriodTable(h);
   h += '<div style="font-size:11.5px;color:var(--gray);margin-bottom:10px">按第 ' + state.week +
-       ' 周排的。改完点「存下」；开始、结束时间都要填，24 小时制。</div>';
+       ' 周排的，只列出这周要上的课。改完点「存下」；开始、结束时间都要填，24 小时制。其他周的课会原样保留。</div>';
   let any = false;
   for (let d = 1; d <= 7; d++){
-    const list = (ttDraft[d] || []).filter(x => inWeeks(x[7] || '', state.week));
+    const list = (ttDraft[d] || []).map((x, idx) => ({x:x, idx:idx}))
+      .filter(o => inWeeks(o.x[7] || '', state.week));
     if (!list.length) continue;
     any = true;
-    h += '<div style="margin:12px 0 6px;font-size:12px;font-weight:700">' + WEEK_CN[d] + '</div>';
-    list.forEach(x => {
-      h += '<div class="ttrow">' +
-           '<input class="tt-name" data-d="' + d + '" data-k="' + x[0] + '" value="' + esc(x[2]) + '">' +
-           '<input class="tt-start" type="time" data-d="' + d + '" data-k="' + x[0] + '" value="' + hhmm(x[0]) + '">' +
-           '<input class="tt-end" type="time" data-d="' + d + '" data-k="' + x[0] + '" value="' + hhmm(x[1]) + '">' +
-           '</div>';
+    h += '<div style="margin:12px 0 6px;font-size:12px;font-weight:800;color:var(--acc-d)">' + WEEK_CN[d] + '</div>';
+    list.forEach(o => {
+      const x = o.x;
+      h += '<div class="ttedit">' +
+           '<input class="tt-name" data-d="' + d + '" data-idx="' + o.idx + '" value="' + esc(x[2]) + '" placeholder="课名">' +
+           '<div class="tt-times">' +
+           '<label>开始<input class="tt-start" type="time" data-d="' + d + '" data-idx="' + o.idx + '" value="' + hhmm(x[0]) + '"></label>' +
+           '<label>结束<input class="tt-end" type="time" data-d="' + d + '" data-idx="' + o.idx + '" value="' + hhmm(x[1]) + '"></label>' +
+           '</div></div>';
     });
   }
   if (!any) h += '<div style="font-size:13px;color:var(--gray)">这周还没有课，先去课表里点格子加。</div>';
@@ -6918,25 +7002,36 @@ function renderTimetableSheet(){
 }
 
 function saveTimetableDraft(){
-  const rows = SHEET().querySelectorAll('.ttrow');
+  const rows = SHEET().querySelectorAll('.ttedit');
   const next = {};
   let bad = 0;
+  // 先把不在这一周的课原样搬过去，避免改这周时间时把别的周覆盖掉
+  for (let d = 1; d <= 7; d++){
+    (ttDraft[d] || []).forEach(x => {
+      if (!inWeeks(x[7] || '', state.week)) (next[d] = next[d] || []).push(x.slice());
+    });
+  }
   rows.forEach(r => {
     const nameEl = r.querySelector('.tt-name'), stEl = r.querySelector('.tt-start'), enEl = r.querySelector('.tt-end');
     if (!nameEl || !stEl || !enEl) return;
-    const d = Number(nameEl.dataset.d), k = Number(nameEl.dataset.k);
+    const d = Number(nameEl.dataset.d), idx = Number(nameEl.dataset.idx);
     const start = toMin(stEl.value);
     const end = toMin(enEl.value);
     if (start == null || end == null || end <= start || end - start > 400){ bad++; return; }
-    const src = ((ttDraft[d] || []).filter(x => x[0] === k)[0]) || [];
-    (next[d] = next[d] || []).push([start, end, nameEl.value.trim() || src[2] || '课',
-      src[3] || 'LE', '', (nameEl.value.trim() || src[2] || '课').slice(0, 4), src[6] || '', src[7] || '']);
+    const src = (ttDraft[d] || [])[idx] || [];
+    const newName = nameEl.value.trim() || src[2] || '课';
+    const shortName = (newName === src[2] && src[5]) ? src[5] : newName.slice(0, 4);
+    (next[d] = next[d] || []).push([start, end, newName,
+      src[3] || 'LE', '', shortName, src[6] || '', src[7] || '']);
   });
   for (let d = 1; d <= 7; d++) if (next[d]) next[d].sort((a, b) => a[0] - b[0]);
   state.timetable = next;
+  save();
   closeSheet();
   render();
-  toast(bad ? ('存好了，有 ' + bad + ' 行时间不完整被跳过') : '时间和课名都存好了');
+  const cf = weekConflicts(state.week).length;
+  toast(bad ? ('存好了，有 ' + bad + ' 行时间不完整被跳过') :
+        (cf ? ('时间和课名都存好了；有 ' + cf + ' 处冲突，已在课表标红') : '时间和课名都存好了'));
 }
 
 /* 日志：这段时间干了什么 */
@@ -6982,19 +7077,9 @@ function clearLog(){
 
 /* 作息时间：第 N 节几点开始、几点结束 */
 function openPeriodsSheet(){
-  const ps = periodsNow();
-  let h = '<div class="sheet-title"><b>作息时间</b><button class="x" data-act="closeSheet">✕</button></div>';
-  h += '<div style="font-size:11.5px;color:var(--gray);margin-bottom:10px">第 1–' + ps.length +
-       ' 节的开始和结束。改完点「存下」，课表和空档都会按新的算。</div>';
-  ps.forEach((p, i) => {
-    h += '<div class="ttrow"><div style="flex:0 0 30px;font-size:12px;color:var(--gray)">' + (i + 1) + '</div>' +
-         '<input class="tp-start" type="time" data-i="' + i + '" value="' + hhmm(p[0]) + '" style="flex:1 1 0">' +
-         '<span style="color:var(--gray2)">—</span>' +
-         '<input class="tp-end" type="time" data-i="' + i + '" value="' + hhmm(p[1]) + '" style="flex:1 1 0"></div>';
-  });
-  h += '<div class="btns" style="margin-top:16px"><button class="btn btn-primary" data-act="periodsSave">存下</button>' +
-       '<button class="btn btn-ghost" data-act="periodsReset">恢复默认</button></div>';
-  SHEET().innerHTML = h;
+  periodDraft = periodsNow().map(p => p.slice());
+  const head = '<div class="sheet-title"><b>作息时间</b><button class="x" data-act="closeSheet">✕</button></div>';
+  renderPeriodTable(head);
   showSheet();
 }
 
@@ -7007,14 +7092,19 @@ function savePeriods(){
     if (s == null || e == null || e <= s) return;
     next.push([s, e]);
   });
-  if (next.length !== PERIODS.length) { toast('有哪节的时间没填对'); return; }
+  if (next.length < 8 || next.length > 14) { toast('作息节数要在 8–14 节之间，先检查有没有时间没填对'); return; }
   next.sort((a, b) => a[0] - b[0]);
   state.periods = next;
-  closeSheet(); render(); toast('作息改好了');
+  periodDraft = null;
+  save();
+  closeSheet(); render();
+  toast('作息改好了：共 ' + next.length + ' 节，下午 ' + periodAfternoonCount(next) + ' 节');
 }
 
 function resetPeriods(){
   state.periods = JSON.parse(JSON.stringify(PERIODS));
+  periodDraft = null;
+  save();
   closeSheet(); render(); toast('已恢复默认作息');
 }
 
@@ -8288,7 +8378,7 @@ function viewMe(sit, card){
        '<button class="btn btn-ghost" data-act="tab" data-v="notes" style="padding:8px 12px;font-size:12px">打开</button></div>';
   h += '<div class="setrow"><div class="l">调试时间<small>手动拨时间、切周次，平时不用点</small></div>' +
        '<button class="btn btn-ghost" data-act="time" style="padding:8px 12px;font-size:12px">打开</button></div>';
-  h += '<div class="setrow"><div class="l">作息时间<small>第 1–11 节几点开始、几点结束</small></div>' +
+  h += '<div class="setrow"><div class="l">作息时间<small>第 1–' + periodsNow().length + ' 节几点开始、几点结束；可加减下午课数量</small></div>' +
        '<button class="btn btn-ghost" data-act="periodsOpen" style="padding:8px 12px;font-size:12px">改</button></div>';  h += '<div class="setrow"><div class="l">允许「发呆」选项<small>关掉就没有那个按钮</small></div>' +
        '<button class="switch ' + (state.settings.allowIdle ? 'on' : '') + '" data-act="idleSwitch"><i></i></button></div>';
   h += '</div>';
@@ -8378,7 +8468,7 @@ function mapSettingsHtml(){
          '<select class="sel" style="max-width:190px" onchange="setSetting(\'dpEveGap\', this.value)">' +
          gapOpts(dpk.eveGap == null ? 7 : dpk.eveGap) + '</select></div>';
     h += '<div class="aimap-note" style="margin:-4px 0 8px">现在：中午 ' + hhmm(dp.noon) + '–' + hhmm(dp.noonEnd) +
-         '，晚上 ' + hhmm(dp.eve) + ' 之后。时间都是从「作息时间」那 11 节推出来的，改作息这里会跟着变。</div>';
+         '，晚上 ' + hhmm(dp.eve) + ' 之后。时间都是从「作息时间」的 ' + periodsNow().length + ' 节推出来的，改作息这里会跟着变。</div>';
   }
   return h;
 }
@@ -9816,6 +9906,34 @@ async function onAction(act, el, e){
   if (act === 'periodsOpen'){ openPeriodsSheet(); return; }
   if (act === 'periodsSave'){ savePeriods(); return; }
   if (act === 'periodsReset'){ resetPeriods(); return; }
+  if (act === 'periodAfternoon'){
+    if (!periodDraft) periodDraft = periodsNow().map(p => p.slice());
+    const ps = readPeriodInputs();
+    const oldN = periodAfternoonCount(ps);
+    const delta = Number(el.dataset.d) || 0;
+    const newN = Math.max(1, Math.min(7, oldN + delta));
+    if (newN === oldN) return;
+    if (delta > 0){
+      const last = ps[4 + oldN - 1];
+      const ns = last[1] + 15, ne = ns + 45;
+      const eveIdx = ps.length - 3;
+      if (ne > ps[eveIdx][0]){
+        const shift = ne + 15 - ps[eveIdx][0];
+        for (let k = eveIdx; k < ps.length; k++) ps[k] = [ps[k][0] + shift, ps[k][1] + shift];
+      }
+      ps.splice(4 + oldN, 0, [ns, ne]);
+    } else {
+      ps.splice(4 + oldN - 1, 1);
+    }
+    periodDraft = ps;
+    if (state.settings.dayParts && state.settings.dayParts.eveGap != null &&
+        Number(state.settings.dayParts.eveGap) === 3 + oldN){
+      state.settings.dayParts.eveGap = 3 + newN;
+    }
+    renderPeriodTable(periodHeadHtml || '<div class="sheet-title"><b>作息时间</b><button class="x" data-act="closeSheet">✕</button></div>');
+    toast(delta > 0 ? ('下午加到 ' + newN + ' 节，时间还能继续改') : ('下午减到 ' + newN + ' 节'));
+    return;
+  }
   if (act === 'ttOpen'){ openTimetableSheet(); return; }
   if (act === 'ttSave'){ saveTimetableDraft(); return; }
   if (act === 'logOpen'){ openLogSheet(Number(el.dataset.s)); return; }
@@ -10760,7 +10878,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 <div class="card">
     <p><span class="badge">校园基础版</span></p>
     <p><strong>应用名称：</strong>拾尽校园事（包名：com.campusmoments.app）</p>
-    <p><strong>版本：</strong>v1.00.0（versionCode 13605）</p>
+    <p><strong>版本：</strong>v1.00.0（versionCode 13606）</p>
     <p><strong>开发者：</strong>拾尽校园事开发者</p>
     <p><strong>联系方式：</strong><a href="mailto:yatuoli520@outlook.com">yatuoli520@outlook.com</a></p>
   </div>
