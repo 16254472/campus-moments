@@ -2547,7 +2547,11 @@ const blocksOf = (day, wk) => {
   const out = [];
   merged.forEach(b => {
     const last = out[out.length - 1];
-    if (last && !last.conflict && !b.conflict && last.name === b.name && last.room === b.room && periodsContiguous(last.e, b.s)){
+    // 只有「不重叠、且刚好连上」的同名同教室课才合成一块；
+    // 同名同教室但时间重叠的两门课必须各自保留，否则拖动会一拖两门。
+    if (last && !last.conflict && !b.conflict && last.name === b.name && last.room === b.room &&
+        b.s >= last.e && !coursesOverlap(last.s, last.e, b.s, b.e) &&
+        periodsContiguous(last.e, b.s)){
       last.e = b.e;
       last.parts = (last.parts || 1) + 1;
       last.srcIdxs = (last.srcIdxs || []).concat(b.srcIdxs || []);
@@ -4642,6 +4646,7 @@ function ipEnsureOverlay(){
     '<div class="ip-tools">' +
       '<button class="ip-tool on" data-tool="marker">马克笔</button>' +
       '<button class="ip-tool" data-tool="doodle">涂鸦笔</button>' +
+      '<button class="ip-tool" data-tool="eraser">橡皮</button>' +
       '<button class="ip-tool" data-tool="mosaic">马赛克</button>' +
       '<button class="ip-tool" data-tool="crop">裁剪</button>' +
       '<button class="ip-tool" data-ip="applyCrop">应用裁剪</button>' +
@@ -4673,7 +4678,9 @@ function ipSetTool(tool){
         ? '在图上刷马赛克，遮住姓名、学号、二维码等；输出仍是图片，只在本机处理。'
         : tool === 'doodle'
           ? '用涂鸦笔画线条、圈画或写字；图只在本机处理。点 ↶ 可以撤销。'
-          : '用马克笔在图上圈重点（半透明荧光）；图只在本机处理。点 ↶ 可以撤销。';
+          : tool === 'eraser'
+            ? '在要擦掉的地方刷，会露出原来的图片（马克笔、涂鸦、马赛克都能擦掉）；点 ↶ 可以撤销。'
+            : '用马克笔在图上圈重点（半透明荧光）；图只在本机处理。点 ↶ 可以撤销。';
   }
 }
 
@@ -4744,6 +4751,27 @@ function ipDrawMosaic(s, x, y){
   }
 }
 
+/** 橡皮：把落笔处的像素还原成原图（擦掉马克笔/涂鸦/马赛克，不产生透明洞） */
+function ipEraseAt(s, x, y, r){
+  s.ctx.save();
+  s.ctx.beginPath();
+  s.ctx.arc(x, y, r, 0, Math.PI * 2);
+  s.ctx.clip();
+  s.ctx.drawImage(s.source, 0, 0, s.work.width, s.work.height);
+  s.ctx.restore();
+}
+function ipEraseRadius(s){
+  return Math.max(8, Math.round(Math.max(s.work.width, s.work.height) / 60));
+}
+function ipEraseLine(s, a, b, r){
+  const dist = Math.hypot(b.x - a.x, b.y - a.y);
+  const steps = Math.max(1, Math.ceil(dist / Math.max(2, r * 0.45)));
+  for (let i = 0; i <= steps; i++){
+    const t = i / steps;
+    ipEraseAt(s, a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, r);
+  }
+}
+
 function ipPointerDown(ev){
   const s = ipSession;
   if (!s) return;
@@ -4761,7 +4789,9 @@ function ipPointerDown(ev){
   }
   ipSnapshot();
   s.last = p;
-  if (s.tool === 'marker' || s.tool === 'doodle'){
+  if (s.tool === 'eraser'){
+    ipEraseAt(s, p.x, p.y, ipEraseRadius(s));
+  } else if (s.tool === 'marker' || s.tool === 'doodle'){
     s.ctx.strokeStyle = s.color;
     s.ctx.globalAlpha = s.tool === 'marker' ? 0.42 : 1;
     s.ctx.lineWidth = s.tool === 'marker'
@@ -4797,7 +4827,9 @@ function ipPointerMove(ev){
     }
     return;
   }
-  if (s.tool === 'marker' || s.tool === 'doodle'){
+  if (s.tool === 'eraser'){
+    ipEraseLine(s, s.last, p, ipEraseRadius(s));
+  } else if (s.tool === 'marker' || s.tool === 'doodle'){
     s.ctx.strokeStyle = s.color;
     s.ctx.globalAlpha = s.tool === 'marker' ? 0.42 : 1;
     s.ctx.lineWidth = s.tool === 'marker'
@@ -5824,7 +5856,7 @@ async function exportAllData(){
     } else {
       setOut('已保存到你选的位置：' + saved);
     }
-    toast('导出好了：课表 + 笔记 + 地图');
+    toast('导出好了：课表 + 笔记 + 待办等数据');
     if (out && !out.textContent) setOut('已导出 ' + Math.round(json.length / 1024) + ' KB → ' + saved);
   } catch (e){
     toast('导出失败：' + (e.message || e));
@@ -5842,8 +5874,8 @@ async function importBackupFile(input){
     try { b = JSON.parse(text); } catch (e){ throw new Error('不是 JSON 文件'); }
     if (!b || typeof b !== 'object') throw new Error('文件内容不对');
     if (b.app && b.app !== '拾尽校园事') throw new Error('这不是拾尽校园事的备份文件');
-    if (!b.timetable && !b.notes && !b.customMap) throw new Error('文件里没有课表 / 笔记 / 地图');
-    askConfirm('导入会覆盖现在的课表和笔记，地图也会换成文件里的。确定吗？', () => applyBackup(b));
+    if (!b.timetable && !b.notes && !b.customMap) throw new Error('文件里没有课表 / 笔记等可恢复的数据');
+    askConfirm('导入会覆盖现在的课表、笔记、待办任务和空档记录等数据。确定吗？', () => applyBackup(b));
   } catch (e){
     const msg = '导入失败：' + (e.message || e);
     toast(msg);
@@ -8901,10 +8933,10 @@ function viewMe(sit, card){
        '<button class="switch ' + (state.settings.allowIdle ? 'on' : '') + '" data-act="idleSwitch"><i></i></button></div>';
   h += '</div>';
 
-  // 数据备份：课表 + 笔记 + 地图 → 一个文件
-  h += '<div class="sec-title"><b>数据备份</b><span>课表 + 笔记 + 地图，一个文件</span></div>';
+  // 数据备份：课表 + 笔记 + 待办等 → 一个文件
+  h += '<div class="sec-title"><b>数据备份</b><span>课表 + 笔记 + 待办，一个文件</span></div>';
   h += '<div class="card" style="padding:14px">' +
-       '<div style="font-size:12px;color:var(--gray);line-height:1.75">把课表、笔记、校园地图（连同比例尺、作息、主题）导出成一个 JSON 文件——支持的浏览器会让你自己选保存位置；' +
+       '<div style="font-size:12px;color:var(--gray);line-height:1.75">把课表、笔记、待办任务和空档记录（连同作息、主题等）导出成一个 JSON 文件——支持的浏览器会让你自己选保存位置；' +
        '换手机或重装时，导入同一个文件就能恢复。' + (STORE_BASIC ? '' : 'AI 对话和 Key 不进备份。') + '</div>' +
        '<div class="btns" style="margin-top:12px">' +
        '<button class="btn btn-primary" data-act="exportAll" style="flex:1">导出全部数据</button>' +
