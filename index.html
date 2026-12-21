@@ -1224,6 +1224,32 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 /* 液态玻璃下也保留主题色的控制件（盖掉纯白玻璃底） */
 .liquid-glass .glass-switch{background:color-mix(in srgb,var(--acc) 12%,var(--paper));background-image:none;border-color:color-mix(in srgb,var(--acc) 38%,var(--line));color:var(--acc-d);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
 .liquid-glass .glass-switch[aria-checked="true"]{background:linear-gradient(150deg,var(--acc-d),color-mix(in srgb,var(--acc-d) 82%,#1F1B17));background-color:var(--acc-d);border-color:var(--acc-d);color:#fff;box-shadow:0 8px 18px -11px color-mix(in srgb,var(--acc-d) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.34)}
+
+/* 课表：模块化拖动 / 科目选择 / 垃圾桶 */
+.blk{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.blk.dragging{opacity:.22}
+.course-palette{background:linear-gradient(155deg,color-mix(in srgb,var(--acc) 8%,var(--paper)),color-mix(in srgb,var(--acc) 3%,var(--paper)));border:1px solid color-mix(in srgb,var(--acc) 30%,var(--line));border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:0 10px 26px -18px color-mix(in srgb,var(--acc) 55%,transparent)}
+.cp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.cp-head b{font-size:15px;color:var(--acc-d)}
+.cp-label{font-size:11px;font-weight:800;color:var(--acc-d);margin:9px 0 5px}
+.cp-subjects{display:flex;flex-wrap:wrap;gap:6px}
+.cpchip{border:1px solid var(--line);background:var(--soft);color:var(--ink2);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600}
+.cpchip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.cp-custom{width:100%;box-sizing:border-box;margin-top:7px;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:var(--white);font:inherit;font-size:13px;color:var(--ink)}
+.cp-spans{display:flex;gap:6px}
+.cpspan{border:1px solid var(--line);background:var(--soft);color:var(--ink2);border-radius:10px;padding:6px 12px;font-size:12px;font-weight:700}
+.cpspan.on{background:var(--acc-l);border-color:var(--acc);color:var(--acc-d)}
+.cp-module{display:flex;align-items:center;gap:6px;background:linear-gradient(155deg,color-mix(in srgb,var(--acc) 32%,var(--paper)),color-mix(in srgb,var(--acc) 16%,var(--paper)));border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-left:3px solid var(--acc);color:color-mix(in srgb,var(--acc-d) 72%,#1E1A15);border-radius:13px;padding:10px 12px;font-weight:800;font-size:14px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;box-shadow:0 6px 14px -10px color-mix(in srgb,var(--acc) 55%,transparent)}
+.cp-module small{font-size:10px;font-weight:500;opacity:.7;margin-left:auto}
+.cp-grip{font-size:15px;opacity:.65;letter-spacing:-2px}
+.cp-hint{font-size:10.5px;color:var(--gray);margin-top:8px;line-height:1.5}
+.week-trash{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:1.5px dashed color-mix(in srgb,var(--acc) 40%,var(--line));border-radius:15px;background:color-mix(in srgb,var(--acc) 6%,var(--paper));color:var(--gray);font-size:12px;font-weight:600;transition:all .15s}
+.week-trash .wt-ico{font-size:18px;filter:grayscale(.2)}
+body.course-dragging .week-trash{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:95;margin:0;background:var(--paper);box-shadow:0 14px 30px -14px rgba(0,0,0,.35);border-width:2px}
+body.course-dragging .week-trash.over{background:#FDE7E2;border-color:#E23B3B;color:#B42318;transform:scale(1.02)}
+.drag-ghost{position:fixed;z-index:140;pointer-events:none;transform:translate(-50%,-50%);min-width:74px;max-width:120px;padding:9px 10px;border-radius:13px;background:linear-gradient(155deg,color-mix(in srgb,var(--acc) 34%,var(--paper)),color-mix(in srgb,var(--acc) 18%,var(--paper)));border:1.5px solid color-mix(in srgb,var(--acc) 58%,transparent);border-left:3px solid var(--acc);color:color-mix(in srgb,var(--acc-d) 72%,#1E1A15);font-size:12px;font-weight:800;text-align:center;box-shadow:0 12px 24px -10px rgba(0,0,0,.35);opacity:.94}
+.drag-ghost.trash{background:#FDE7E2;border-color:#E23B3B;color:#B42318}
+.drop-preview{position:absolute;left:2px;right:2px;z-index:5;pointer-events:none;border-radius:10px;border:1.5px dashed var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent)}
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#FF5A2D">
@@ -2477,7 +2503,7 @@ function periodsContiguous(aEnd, bStart){
 
 const blocksOf = (day, wk) => {
   const src = (state.timetable || {})[day] || [];
-  const list = src.map(x => {
+  const list = src.map((x, idx) => {
     // 教室：导入时地图可能还没有，这里按当前地图再解析一次
     let room = x[3];
     const label = x[6] || '';
@@ -2486,7 +2512,7 @@ const blocksOf = (day, wk) => {
       if (again) room = again;
     }
     return {s:x[0], e:x[1], name:x[2], room:room, teacher:x[4],
-            short:x[5] || x[2], label:label, weeks:x[7] || ''};
+            short:x[5] || x[2], label:label, weeks:x[7] || '', srcIdx:idx};
   })
                   .filter(b => inWeeks(b.weeks, wk == null ? state.week : wk))
                   .sort((p,q) => p.s - q.s);
@@ -2507,6 +2533,7 @@ const blocksOf = (day, wk) => {
     weeks: g[0].weeks,
     conflict: g.length > 1,
     parts: 1,                       // 占几节
+    srcIdxs: g.map(x => x.srcIdx),
   }));
 
   // 同一门课、同一间教室，而且两节之间没有课间 → 合成一块：
@@ -2517,6 +2544,7 @@ const blocksOf = (day, wk) => {
     if (last && last.name === b.name && last.room === b.room && periodsContiguous(last.e, b.s)){
       last.e = b.e;
       last.parts = (last.parts || 1) + 1;
+      last.srcIdxs = (last.srcIdxs || []).concat(b.srcIdxs || []);
       return;
     }
     out.push(b);
@@ -6018,6 +6046,7 @@ let bgAdjustOpen = false;
 
 function render(){
   if (!mapFeatureOn() && state.tab === 'map') state.tab = 'home';
+  if (state.tab !== 'week') paletteOpen = false;
   const sit = situation(state.day, state.nowMin);
   let card = null;
   if (mapFeatureOn() && sit.gap && hasMap()) card = buildCard(sit.gap, state.nowMin, sit.pos, state.settings, state.alt,
@@ -6048,6 +6077,7 @@ function render(){
   sc.scrollTop = changed ? 0 : keep;
   sc.style.scrollBehavior = sb;
   bindThinkSliders();
+  initWeekDnD();
   refreshAiFloat();
   if (mapSettingsOpen) renderMapSettingsSheet();
   if (bgAdjustOpen) renderBgAdjustSheet();
@@ -6155,24 +6185,6 @@ function viewEndOfDay(sit){
          '<br><span style="font-size:12.5px">课表里再也找不到下一节课了，好好休息。</span></p>';
   }
   h += '</div>';
-
-  // 放学后的长任务：还有时间做的，点一条记进今天的日志
-  const left = Math.max(0, 23 * 60 - state.nowMin);
-  const longTasks = (state.tasks || []).map((t, i) => ({t:t, i:i}))
-    .filter(x => x.t && x.t.m >= 30 && x.t.m <= left)
-    .sort((a, b) => b.t.m - a.t.m);
-  if (left >= 30 && longTasks.length){
-    h += '<div class="card" style="margin-top:16px;padding:14px">' +
-         '<div style="font-size:13.5px;font-weight:700">放学后还有 ' +
-         Math.floor(left / 60) + ' 小时 ' + (left % 60) + ' 分钟</div>' +
-         '<div style="font-size:11.5px;color:var(--gray);margin:4px 0 8px">这些长任务够时间做，点一条记进今天的日志：</div>';
-    longTasks.slice(0, 6).forEach(x => {
-      h += '<div class="taskrow" data-act="afterTask" data-i="' + x.i + '" style="padding-left:0;padding-right:0">' +
-           '<div class="tn">' + esc(x.t.name) + '<small>' + esc(x.t.tag || '') + '</small></div>' +
-           '<div class="tm">' + x.t.m + '′</div></div>';
-    });
-    h += '</div>';
-  }
 
   return h;
 }
@@ -6670,6 +6682,21 @@ function shortRoom(b){
 }
 
 /* ---------- 4.3 课表 ---------- */
+let weekGeom = null;
+let paletteOpen = false, paletteSubject = '', paletteSpan = 1;
+
+function paletteSubjectNames(){
+  const names = (typeof noteSubjects === 'function' ? noteSubjects() : [])
+    .map(x => x && x.name).filter(Boolean);
+  return names.length ? names : ['数学','英语','语文','物理','化学','生物','历史','地理','政治','体育'];
+}
+function curPaletteSubject(){
+  const names = paletteSubjectNames();
+  const typed = String(paletteSubject || '').trim();
+  if (typed) return typed;
+  return names.includes('数学') ? '数学' : names[0];
+}
+
 function viewWeek(sit){
   const P = periodsNow();
   const ROW = 30, HEAD = 18, GAP = 9, NOON = 24, EVE = 24;
@@ -6701,10 +6728,11 @@ function viewWeek(sit){
     }
     return tops[P.length - 1] + ROW;
   };
+  weekGeom = {P, tops, ROW, yOf};
 
   const finished = weekFinished(state.day, state.nowMin);
   const conflicts = weekConflicts(state.week);
-  let h = '<div class="sec-title"><b>第 ' + state.week + ' 周课表</b><span>点格子就能改</span></div>';
+  let h = '<div class="sec-title"><b>第 ' + state.week + ' 周课表</b><span>点格子加课 · 拖动调位置</span></div>';
 
   // 周切换
   h += '<div class="weekbar">' +
@@ -6719,15 +6747,36 @@ function viewWeek(sit){
   }
   if (conflicts.length) h += conflictListHtml(conflicts);
 
-  h += '<div style="display:flex;gap:8px;margin-bottom:10px">' +
-       '<button class="btn btn-primary" data-act="openImport" style="flex:1;padding:11px">导入 / 重导课表</button>' +
-       '<button class="btn btn-ghost" data-act="ttOpen" style="flex:0 0 auto;padding:11px 13px">改时间</button></div>';
+  h += '<div style="display:flex;gap:7px;margin-bottom:10px">' +
+       '<button class="btn btn-primary" data-act="coursePalette" style="flex:1;padding:11px 6px;font-size:12.5px">＋ 增加课程</button>' +
+       '<button class="btn btn-ghost" data-act="openImport" style="flex:0 0 auto;padding:11px 10px;font-size:12px">导入课表</button>' +
+       '<button class="btn btn-ghost" data-act="ttOpen" style="flex:0 0 auto;padding:11px 10px;font-size:12px">改时间</button></div>';
+
+  // 增加课程：单独按键 → 先选科目 → 按住科目模块拖进课表
+  if (paletteOpen){
+    const names = paletteSubjectNames();
+    const cur = curPaletteSubject();
+    const customVal = names.includes(cur) ? '' : cur;
+    h += '<div class="course-palette" id="coursePalette">' +
+         '<div class="cp-head"><b>增加课程</b><button class="x" data-act="paletteClose" aria-label="收起">✕</button></div>' +
+         '<div class="cp-label">① 先选科目</div>' +
+         '<div class="cp-subjects">' + names.map(n =>
+           '<button class="cpchip' + (n === cur ? ' on' : '') + '" data-act="paletteSubject" data-v="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>' +
+         '<input id="paletteCustom" class="cp-custom" placeholder="或输入其他科目名，比如 物理" value="' + esc(customVal) + '">' +
+         '<div class="cp-label">② 占几节</div>' +
+         '<div class="cp-spans">' + [1,2,3,4].map(n =>
+           '<button class="cpspan' + (paletteSpan === n ? ' on' : '') + '" data-act="paletteSpan" data-v="' + n + '">' + n + ' 节</button>').join('') + '</div>' +
+         '<div class="cp-label">③ 按住这块，拖到课表格子上松手</div>' +
+         '<div class="cp-module" id="paletteModule"><span class="cp-grip">⋮⋮</span><span id="paletteModuleName">' + esc(cur) + '</span><small>拖到课表 · 占 ' + paletteSpan + ' 节</small></div>' +
+         '<div class="cp-hint">落点会自动对齐到节次；新加的课默认只排当前周。拖到下方垃圾桶不会添加。</div>' +
+         '</div>';
+  }
 
   h += '<div class="card" style="padding:10px 8px">';
   const vw = Math.min(window.innerWidth || 390, 1100);
   const DAYW = Math.max(46, Math.min(96, Math.round((vw - 160) / 7))), GX = 4, AXW = 34;
   h += '<div style="overflow-x:auto;-webkit-overflow-scrolling:touch">';
-  h += '<div style="min-width:' + (AXW + 7 * DAYW + 7 * GX) + 'px">';
+  h += '<div id="weekGrid" style="min-width:' + (AXW + 7 * DAYW + 7 * GX) + 'px">';
 
   // 表头
   h += '<div style="display:flex;gap:' + GX + 'px;margin-bottom:4px">';
@@ -6745,17 +6794,12 @@ function viewWeek(sit){
     h += '<div style="position:absolute;top:' + tops[i] + 'px;left:0;right:2px;text-align:right;line-height:1.1">'
        + '<b style="color:var(--acc-d);font-size:9.5px">' + (i + 1) + '</b> ' + hhmm(p[0]) + '</div>';
   });
-  breakBefore.forEach(i => {
-    h += '<div style="position:absolute;top:' + (tops[i] - GAP + 1) + 'px;left:0;right:2px;text-align:right;font-size:8px;color:var(--acc)">15′</div>';
-  });
-  h += '<div style="position:absolute;top:' + (tops[NOON_IDX] - NOON + 4) + 'px;left:0;right:2px;text-align:right;font-size:8px;color:var(--acc-d);opacity:.72">中午</div>';
-  h += '<div style="position:absolute;top:' + (tops[EVE_IDX] - EVE + 4) + 'px;left:0;right:2px;text-align:right;font-size:8px;color:var(--acc-d);opacity:.72">晚饭</div>';
   h += '</div>';
 
   // 七天
   for (let d = 1; d <= 7; d++){
     const bs = blocksOf(d), gs = gapsOf(d);
-    h += '<div style="flex:0 0 ' + DAYW + 'px;position:relative;border-radius:8px;background:' +
+    h += '<div class="dcol" data-d="' + d + '" style="flex:0 0 ' + DAYW + 'px;position:relative;border-radius:8px;background:' +
          (d === state.day ? 'var(--acc-l)' : 'var(--soft)') + '">';
     // 中午带 / 晚饭带
     h += '<div style="position:absolute;left:2px;right:2px;top:' + (tops[NOON_IDX] - NOON) + 'px;height:' + (NOON - 2) +
@@ -6779,6 +6823,7 @@ function viewWeek(sit){
       const cls = (cf ? 'conflict' : '');
       const top = yOf(b.s), bh = Math.max(13, yOf(b.e) - top);
       h += '<div class="blk ' + cls + '" data-act="courseEdit" data-d="' + d + '" data-s="' + b.s +
+           '" data-e="' + b.e + '" data-src="' + (b.srcIdxs || []).join(',') + '" data-name="' + esc(b.name) +
            '" style="top:' + top + 'px;height:' + bh + 'px">' +
            esc(b.short) + (bh >= 34 ? '<small>' + esc(shortRoom(b)) + '</small>' : '') +
            (cf ? '<span class="cflag" aria-label="课程冲突">!</span>' : '') + '</div>';
@@ -6790,8 +6835,270 @@ function viewWeek(sit){
     h += '</div>';
   }
   h += '</div></div></div></div>';
+  h += '<div class="week-trash" id="courseTrash" aria-label="拖到这里删除课程"><span class="wt-ico">🗑</span><span class="wt-txt">拖到这里删除课程</span></div>';
 
   return h;
+}
+
+/* ---------- 课表模块化拖动：移动课程 / 拖科目块添加 / 拖到垃圾桶删除 ---------- */
+function periodCover(P, s, e){
+  const hit = [];
+  for (let i = 0; i < P.length; i++) if (P[i][0] < e && P[i][1] > s) hit.push(i);
+  if (hit.length) return hit;
+  let best = 0, bd = Infinity;
+  for (let i = 0; i < P.length; i++){
+    const d = Math.abs(P[i][0] - s);
+    if (d < bd){ bd = d; best = i; }
+  }
+  return [best];
+}
+
+function createWeekDrag(opts){
+  const ghost = document.createElement('div');
+  ghost.className = 'drag-ghost';
+  ghost.textContent = opts.label;
+  document.body.appendChild(ghost);
+  document.body.classList.add(opts.kind === 'add' ? 'course-adding' : 'course-dragging');
+  const preview = document.createElement('div');
+  preview.className = 'drop-preview';
+  preview.style.display = 'none';
+  const ds = {opts, ghost, preview, target:null, overTrash:false, active:true, lastX:0, lastY:0, timer:null};
+  ds.tick = () => {
+    if (!ds.active || ds.overTrash) return;
+    const sc = document.getElementById('screen');
+    if (!sc) return;
+    const y = ds.lastY;
+    let moved = false;
+    if (y < 115 && sc.scrollTop > 0){ sc.scrollTop = Math.max(0, sc.scrollTop - 9); moved = true; }
+    else if (y > window.innerHeight - 155 && sc.scrollTop + sc.clientHeight < sc.scrollHeight){ sc.scrollTop += 9; moved = true; }
+    if (moved) updateWeekDrag(ds, ds.lastX, ds.lastY);
+  };
+  ds.timer = setInterval(ds.tick, 35);
+  return ds;
+}
+
+function updateWeekDrag(ds, x, y){
+  ds.lastX = x; ds.lastY = y;
+  const P = weekGeom && weekGeom.P;
+  const ghost = ds.ghost;
+  ghost.style.left = x + 'px';
+  ghost.style.top = y + 'px';
+  const trash = document.getElementById('courseTrash');
+  let trashHit = false;
+  if (trash){
+    const tr = trash.getBoundingClientRect();
+    trashHit = x >= tr.left && x <= tr.right && y >= tr.top && y <= tr.bottom;
+  }
+  trash && trash.classList.toggle('over', trashHit);
+  ghost.classList.toggle('trash', trashHit);
+  ghost.textContent = trashHit ? '🗑 松手删除' : ds.opts.label;
+  ds.overTrash = trashHit;
+  let tgt = null;
+  const grid = document.getElementById('weekGrid');
+  if (!trashHit && grid && weekGeom){
+    const gr = grid.getBoundingClientRect();
+    if (x >= gr.left - 8 && x <= gr.right + 8 && y >= gr.top - 10 && y <= gr.bottom + 10){
+      const cols = Array.from(document.querySelectorAll('.dcol[data-d]'));
+      let col = null, bd = Infinity;
+      cols.forEach(c => {
+        const r = c.getBoundingClientRect();
+        const d = Math.abs(x - (r.left + r.width / 2));
+        if (d < bd){ bd = d; col = c; }
+      });
+      if (col){
+        const r = col.getBoundingClientRect();
+        const yy = Math.max(0, Math.min(r.height - 1, y - r.top));
+        let idx = 0, bestD = Infinity;
+        P.forEach((p, i) => {
+          const d = Math.abs(yy - (weekGeom.tops[i] + weekGeom.ROW / 2));
+          if (d < bestD){ bestD = d; idx = i; }
+        });
+        const span = Math.max(1, Math.min(ds.opts.span || 1, P.length));
+        idx = Math.max(0, Math.min(idx, P.length - span));
+        const endIdx = Math.min(P.length - 1, idx + span - 1);
+        tgt = {day:+col.dataset.d, idx, endIdx, col,
+               top:weekGeom.tops[idx], height:weekGeom.yOf(P[endIdx][1]) - weekGeom.tops[idx]};
+      }
+    }
+  }
+  ds.target = tgt;
+  if (ds.preview.parentNode) ds.preview.parentNode.removeChild(ds.preview);
+  if (tgt){
+    ds.preview.style.display = 'block';
+    ds.preview.style.top = tgt.top + 'px';
+    ds.preview.style.height = Math.max(12, tgt.height) + 'px';
+    tgt.col.appendChild(ds.preview);
+  } else {
+    ds.preview.style.display = 'none';
+  }
+}
+
+function endWeekDrag(ds, cancelled){
+  ds.active = false;
+  clearInterval(ds.timer);
+  if (ds.preview.parentNode) ds.preview.parentNode.removeChild(ds.preview);
+  ds.ghost.remove();
+  document.body.classList.remove('course-dragging', 'course-adding');
+  const trash = document.getElementById('courseTrash');
+  if (trash) trash.classList.remove('over');
+  if (cancelled) return null;
+  if (ds.overTrash) return {trash:true};
+  return ds.target ? {target:ds.target} : null;
+}
+
+function moveDraggedBlock(block, target){
+  const P = periodsNow();
+  const oldList = (state.timetable || {})[block.day] || [];
+  const set = new Set(block.srcIdxs || []);
+  const rows = oldList.filter((_, i) => set.has(i));
+  if (!rows.length) return;
+  const covers = rows.map(r => periodCover(P, r[0], r[1]));
+  const base = Math.min(...covers.map(a => a[0]));
+  const maxEnd = Math.max(...covers.map(a => a[a.length - 1]));
+  const total = maxEnd - base + 1;
+  const tgt = Math.max(0, Math.min(target.idx, P.length - total));
+  const newRows = rows.map((r, k) => {
+    const cv = covers[k];
+    const off = cv[0] - base;
+    const span = cv[cv.length - 1] - cv[0] + 1;
+    const ni = tgt + off;
+    const nj = Math.min(P.length - 1, ni + span - 1);
+    const nr = r.slice();
+    nr[0] = P[ni][0];
+    nr[1] = P[nj][1];
+    return nr;
+  });
+  const same = target.day === block.day && newRows.every((r, k) => r[0] === rows[k][0] && r[1] === rows[k][1]);
+  if (same) return;
+  const remain = oldList.filter((_, i) => !set.has(i));
+  if (target.day === block.day){
+    state.timetable[block.day] = remain.concat(newRows);
+  } else {
+    state.timetable[block.day] = remain;
+    state.timetable[target.day] = (state.timetable[target.day] || []).concat(newRows);
+  }
+  [block.day, target.day].forEach(d => {
+    if (state.timetable[d]) state.timetable[d].sort((a, b) => a[0] - b[0]);
+  });
+  save();
+  render();
+  const cf = weekConflicts(state.week).length > 0;
+  toast('已移到 ' + WEEK_CN[target.day] + ' 第 ' + (tgt + 1) + (total > 1 ? '–' + (tgt + total) : '') + ' 节' + (cf ? ' · 有冲突已标红' : ''));
+}
+
+function deleteDraggedBlock(block){
+  const list = (state.timetable || {})[block.day] || [];
+  const set = new Set(block.srcIdxs || []);
+  if (!set.size) return;
+  state.timetable[block.day] = list.filter((_, i) => !set.has(i));
+  if (!state.timetable[block.day].length) delete state.timetable[block.day];
+  save();
+  render();
+  toast('已删除「' + block.name + '」');
+}
+
+function addPaletteCourse(target){
+  const P = periodsNow();
+  const span = Math.max(1, Math.min(Number(paletteSpan) || 1, P.length));
+  const idx = Math.max(0, Math.min(target.idx, P.length - span));
+  const name = curPaletteSubject() || '未命名课程';
+  const row = [P[idx][0], P[idx + span - 1][1], name, '', '', name.slice(0, 4), '', String(state.week)];
+  state.timetable = state.timetable || {};
+  const list = state.timetable[target.day] || (state.timetable[target.day] = []);
+  list.push(row);
+  list.sort((a, b) => a[0] - b[0]);
+  save();
+  render();
+  const cf = weekConflicts(state.week).length > 0;
+  toast('已加 ' + WEEK_CN[target.day] + ' 第 ' + (idx + 1) + (span > 1 ? '–' + (idx + span) : '') + ' 节 · ' + name + (cf ? '（有冲突已标红）' : ''));
+}
+
+function bindWeekDrag(ev, opts){
+  if (window.__weekDragActive) return;
+  if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+  const sx = ev.clientX, sy = ev.clientY;
+  let ds = null, moved = false;
+  const onMove = e => {
+    if (!ds){
+      if (Math.hypot(e.clientX - sx, e.clientY - sy) < 6) return;
+      moved = true;
+      window.__weekDragActive = true;
+      ds = createWeekDrag(opts);
+    }
+    e.preventDefault();
+    updateWeekDrag(ds, e.clientX, e.clientY);
+  };
+  const cleanup = () => {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onCancel);
+    window.__weekDragActive = false;
+    if (moved) window.__weekDragSuppressClickUntil = Date.now() + 550;
+  };
+  const onUp = e => {
+    cleanup();
+    if (!ds) return;
+    updateWeekDrag(ds, e.clientX, e.clientY);
+    const res = endWeekDrag(ds, false);
+    if (!res) return;
+    if (res.trash){ if (opts.onTrash) opts.onTrash(); return; }
+    if (res.target && opts.onDrop) opts.onDrop(res.target);
+  };
+  const onCancel = () => {
+    cleanup();
+    if (ds) endWeekDrag(ds, true);
+  };
+  window.addEventListener('pointermove', onMove, {passive:false});
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onCancel);
+}
+
+function initWeekDnD(){
+  if (!document.__weekClickGuard){
+    document.__weekClickGuard = true;
+    document.addEventListener('click', e => {
+      if (Date.now() < (window.__weekDragSuppressClickUntil || 0) &&
+          e.target && e.target.closest && e.target.closest('.blk, .cp-module')){
+        e.preventDefault(); e.stopPropagation();
+      }
+    }, true);
+  }
+  if (state.tab !== 'week') return;
+  const custom = document.getElementById('paletteCustom');
+  if (custom){
+    custom.addEventListener('input', () => {
+      paletteSubject = custom.value.trim();
+      const cur = curPaletteSubject();
+      const nm = document.getElementById('paletteModuleName');
+      if (nm) nm.textContent = cur;
+      document.querySelectorAll('.cpchip').forEach(b => b.classList.toggle('on', b.dataset.v === cur));
+    });
+  }
+  document.querySelectorAll('#weekGrid .blk').forEach(blk => {
+    blk.addEventListener('pointerdown', ev => {
+      const P = periodsNow();
+      const s = Number(blk.dataset.s), e = Number(blk.dataset.e);
+      const cover = periodCover(P, s, e);
+      const span = Math.max(1, cover[cover.length - 1] - cover[0] + 1);
+      const srcIdxs = String(blk.dataset.src || '').split(',').map(Number).filter(n => Number.isFinite(n));
+      const block = {day:Number(blk.dataset.d), name:blk.dataset.name || '课程', srcIdxs};
+      bindWeekDrag(ev, {
+        label:(blk.dataset.name || '课程').slice(0, 6), span,
+        onDrop:target => moveDraggedBlock(block, target),
+        onTrash:() => deleteDraggedBlock(block)
+      });
+    });
+  });
+  const mod = document.getElementById('paletteModule');
+  if (mod){
+    mod.addEventListener('pointerdown', ev => {
+      bindWeekDrag(ev, {
+        label:curPaletteSubject(), span:Math.max(1, Math.min(Number(paletteSpan) || 1, periodsNow().length)), kind:'add',
+        onDrop:target => addPaletteCourse(target),
+        onTrash:() => toast('新课程没有添加：这里只能删除已有课程')
+      });
+    });
+  }
 }
 
 /** 这一周还有没有没上的课（没有 = 本周上完了）*/
@@ -10093,6 +10400,10 @@ async function onAction(act, el, e){
     return;
   }
   if (act === 'ttOpen'){ openTimetableSheet(); return; }
+  if (act === 'coursePalette'){ paletteOpen = !paletteOpen; render(); return; }
+  if (act === 'paletteClose'){ paletteOpen = false; render(); return; }
+  if (act === 'paletteSubject'){ paletteSubject = el.dataset.v || ''; render(); return; }
+  if (act === 'paletteSpan'){ paletteSpan = Math.max(1, Math.min(4, Number(el.dataset.v) || 1)); render(); return; }
   if (act === 'ttSave'){ saveTimetableDraft(); return; }
   if (act === 'logOpen'){ openLogSheet(Number(el.dataset.s)); return; }
   if (act === 'logSave'){ saveLog(); return; }
