@@ -638,6 +638,7 @@ svg{display:block}
 .clk-time{display:flex;flex-direction:column;align-items:center}
 .clk-meta{display:flex;flex-direction:column;align-items:center;gap:2px}
 .clk-hm{font-size:min(23cqw,150px);font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.clk-mm{color:var(--acc)}
 .clk-ss{font-size:min(6cqw,38px);color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
 .clk-week{font-size:13px;color:var(--gray);margin-top:14px;letter-spacing:.06em}
 .clk-date{font-size:11.5px;color:var(--gray2);margin-top:4px;letter-spacing:.04em}
@@ -663,6 +664,7 @@ svg{display:block}
   color:#F6F1E7;
 }
 .clock-page.dark .clk-hm{color:#FBF7EE;text-shadow:0 0 44px rgba(255,255,255,.12)}
+.clock-page.dark .clk-mm{color:var(--acc);text-shadow:0 0 34px color-mix(in srgb,var(--acc) 34%,transparent)}
 .clock-page.dark .clk-ss{color:var(--acc);text-shadow:0 0 22px color-mix(in srgb,var(--acc) 38%,transparent)}
 .clock-page.dark .clk-week{color:rgba(255,255,255,.66)}
 .clock-page.dark .clk-date{color:rgba(255,255,255,.42)}
@@ -671,15 +673,11 @@ svg{display:block}
 .clock-page.dark .clkbtn.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .clock-page.dark .clk-tip{color:rgba(255,255,255,.36)}
 .harmony-shell .clock-page.dark::before{content:"";position:absolute;left:0;right:0;top:0;height:max(env(safe-area-inset-top),32px);background:var(--paper);z-index:3;pointer-events:none}
-.clk-themes{position:absolute;left:0;right:0;bottom:112px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 18px;z-index:2}
-.clk-theme-dot{width:24px;height:24px;border-radius:50%;padding:0;border:2px solid var(--paper);box-shadow:0 0 0 1px rgba(30,26,21,.22),0 2px 8px rgba(0,0,0,.12)}
-.clk-theme-dot.on{box-shadow:0 0 0 2px var(--ink),0 2px 8px rgba(0,0,0,.16);transform:scale(1.08)}
-.clock-page.dark .clk-theme-dot{border-color:rgba(255,255,255,.78);box-shadow:0 0 0 1px rgba(255,255,255,.22),0 2px 8px rgba(0,0,0,.35)}
-.clock-page.dark .clk-theme-dot.on{box-shadow:0 0 0 2px #fff,0 2px 8px rgba(0,0,0,.35)}
+.clk-controls,.clk-tip{transition:opacity .35s ease,transform .35s ease}
+.clock-page.idle .clk-controls,.clock-page.idle .clk-tip{opacity:0;pointer-events:none;transform:translateY(8px)}
 @media (orientation: landscape){
   .clk-tip{bottom:14px}
   .clk-controls{bottom:40px}
-  .clk-themes{bottom:82px}
 }
 .sheet .handle{width:38px;height:4px;border-radius:4px;background:#D8D2C6;margin:0 auto 14px}
 .sheet h3{margin:0 0 4px;font-size:16px}
@@ -1290,7 +1288,7 @@ body.course-dragging .week-trash.over{background:#FDE7E2;border-color:#E23B3B;co
     <div class="clock-page" id="clockPage">
       <div class="clk-body">
         <div class="clk-time">
-          <div class="clk-hm">--:--</div>
+          <div class="clk-hm"><span class="clk-hh">--</span><span class="clk-colon">:</span><span class="clk-mm">--</span></div>
           <div class="clk-ss">--</div>
         </div>
         <div class="clk-meta">
@@ -1298,14 +1296,13 @@ body.course-dragging .week-trash.over{background:#FDE7E2;border-color:#E23B3B;co
           <div class="clk-date"></div>
         </div>
       </div>
-      <div class="clk-themes" id="clkThemes"></div>
       <div class="clk-controls">
         <button class="clkbtn" data-act="clockOrient">方向：自动</button>
         <button class="clkbtn" data-act="clockLock">🔓 未锁定</button>
         <button class="clkbtn" data-act="clockDark">🌙 深色</button>
         <button class="clkbtn" data-act="clockClose">退出</button>
       </div>
-      <div class="clk-tip">点空白处返回</div>
+      <div class="clk-tip">点空白处返回 · 30 秒无操作自动隐藏按钮</div>
     </div>
   </div>
   <div class="hint">双击 index.html 即可运行 · 顶部的时间可以随便拨，用来演示任意时刻</div>
@@ -5483,6 +5480,7 @@ async function aiSend(textOverride){
 
 /* ---------------- 全屏大时钟 ---------------- */
 let clockTimer = null;
+let clockIdleTimer = null, clockIdle = false;
 let clockOrient = 'auto';    // auto = 跟随系统传感器；landscape / portrait = 强制屏幕方向
 let clockLocked = false;
 
@@ -5527,17 +5525,6 @@ function applyClockOrient(){
     db.textContent = state.settings.clockDark ? '☀ 浅色' : '🌙 深色';
     db.classList.toggle('on', state.settings.clockDark === true);
   }
-  const cur = themeOf().id;
-  el.querySelectorAll('.clk-theme-dot').forEach(d => d.classList.toggle('on', d.dataset.v === cur));
-}
-function renderClockThemes(){
-  const el = document.getElementById('clkThemes');
-  if (!el) return;
-  const cur = themeOf().id;
-  el.innerHTML = THEMES.map(t =>
-    '<button type="button" class="clk-theme-dot' + (t.id === cur ? ' on' : '') +
-    '" data-act="clockTheme" data-v="' + t.id + '" style="background:' + t.acc +
-    '" aria-label="' + t.name + '" title="' + t.name + '"></button>').join('');
 }
 function clockDarkToggle(){
   state.settings.clockDark = state.settings.clockDark !== true;
@@ -5579,28 +5566,50 @@ function clockTick(){
   const d = new Date();
   const p = n => String(n).padStart(2, '0');
   const hm = el.querySelector('.clk-hm'), ss = el.querySelector('.clk-ss');
+  const hh = el.querySelector('.clk-hh'), mm = el.querySelector('.clk-mm');
   const wk = el.querySelector('.clk-week'), dt = el.querySelector('.clk-date');
-  if (hm) hm.textContent = p(d.getHours()) + ':' + p(d.getMinutes());
+  if (hh && mm){ hh.textContent = p(d.getHours()); mm.textContent = p(d.getMinutes()); }
+  else if (hm) hm.textContent = p(d.getHours()) + ':' + p(d.getMinutes());
   if (ss) ss.textContent = p(d.getSeconds());
   if (wk) wk.textContent = '第 ' + weekOf(d) + ' 周 · 周' + '日一二三四五六'[d.getDay()];
   if (dt) dt.textContent = (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日';
+}
+
+/** 时钟闲置 30 秒 → 只留时间、日期；任意点一下恢复按钮（不退出） */
+function clockWake(){
+  const el = document.getElementById('clockPage');
+  if (!el) return;
+  clockIdle = false;
+  el.classList.remove('idle');
+  clearTimeout(clockIdleTimer);
+  clockIdleTimer = null;
+  if (el.classList.contains('on')){
+    const ms = (Number(window.__clockIdleMs) > 0) ? Number(window.__clockIdleMs) : 30000;
+    clockIdleTimer = setTimeout(() => {
+      clockIdle = true;
+      el.classList.add('idle');
+    }, ms);
+  }
 }
 function openClock(){
   const el = document.getElementById('clockPage');
   if (!el) return;
   el.classList.add('on');
-  renderClockThemes();
   setSystemOrientation(clockOrient);
   applyClockOrient();
   clockTick();
+  clockWake();
   clearInterval(clockTimer);
   clockTimer = setInterval(clockTick, 1000);
   if (!el.__bound){
     el.__bound = true;
     el.addEventListener('click', ev => {
-      if (ev.target.closest('.clk-controls') || ev.target.closest('.clk-themes')) return;
+      if (clockIdle){ clockWake(); return; }       // 闲置时先唤醒按钮，不直接退出
+      if (ev.target.closest('.clk-controls')){ clockWake(); return; }
       closeClock();
     });
+    el.addEventListener('pointerdown', () => { if (!clockIdle) clockWake(); }, {passive:true});
+    el.addEventListener('pointermove', () => { if (!clockIdle) clockWake(); }, {passive:true});
     window.addEventListener('resize', clockOnResize);
     window.addEventListener('orientationchange', clockOnResize);
   }
@@ -5608,6 +5617,10 @@ function openClock(){
 function closeClock(){
   const el = document.getElementById('clockPage');
   if (el) el.classList.remove('on');
+  clearTimeout(clockIdleTimer);
+  clockIdleTimer = null;
+  clockIdle = false;
+  if (el) el.classList.remove('idle');
   setSystemOrientation('portrait');
   clearInterval(clockTimer);
   clockTimer = null;
@@ -11066,13 +11079,6 @@ async function onAction(act, el, e){
   if (act === 'clockClose'){ closeClock(); return; }
   if (act === 'clockOrient'){ clockOrientCycle(); return; }
   if (act === 'clockDark'){ clockDarkToggle(); return; }
-  if (act === 'clockTheme'){
-    state.settings.theme = el.dataset.v || 'orange';
-    applyTheme(); save();
-    renderClockThemes(); applyClockOrient();
-    toast('时钟主题：' + themeOf().name);
-    return;
-  }
   if (act === 'clockDarkSwitch'){
     state.settings.clockDark = state.settings.clockDark !== true;
     save(); applyClockOrient(); render();
