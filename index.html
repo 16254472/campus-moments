@@ -2516,32 +2516,38 @@ const blocksOf = (day, wk) => {
   })
                   .filter(b => inWeeks(b.weeks, wk == null ? state.week : wk))
                   .sort((p,q) => p.s - q.s);
-  // 同一时段的课（冲突）合成一条，名字用 ／ 连起来
+  // 同一时段的冲突课不再合成一条：各自保留成一门课，
+  // 渲染时后画的在最上层；拖动时只拖手指按到的那一门（先拖上面那门）。
   const groups = [];
   list.forEach(b => {
     const last = groups[groups.length - 1];
     if (last && last[0].s === b.s && last[0].e === b.e) last.push(b);
     else groups.push([b]);
   });
-  const merged = groups.map(g => ({
-    s: g[0].s, e: g[0].e,
-    name: g.map(x => x.name).join(' ／ '),
-    short: g.map(x => x.short).join('/'),
-    label: g.map(x => x.label).filter(Boolean).join(' ／ '),
-    room: g[0].room,
-    teacher: g[0].teacher,
-    weeks: g[0].weeks,
-    conflict: g.length > 1,
-    parts: 1,                       // 占几节
-    srcIdxs: g.map(x => x.srcIdx),
-  }));
+  const merged = [];
+  groups.forEach(g => {
+    if (g.length > 1){
+      g.forEach(x => merged.push({
+        s:x.s, e:x.e, name:x.name, short:x.short, label:x.label,
+        room:x.room, teacher:x.teacher, weeks:x.weeks,
+        conflict:true, parts:1, srcIdxs:[x.srcIdx],
+      }));
+    } else {
+      const x = g[0];
+      merged.push({
+        s:x.s, e:x.e, name:x.name, short:x.short, label:x.label,
+        room:x.room, teacher:x.teacher, weeks:x.weeks,
+        conflict:false, parts:1, srcIdxs:[x.srcIdx],
+      });
+    }
+  });
 
   // 同一门课、同一间教室，而且两节之间没有课间 → 合成一块：
   // 两节连上就占两格，三节连上就占三格
   const out = [];
   merged.forEach(b => {
     const last = out[out.length - 1];
-    if (last && last.name === b.name && last.room === b.room && periodsContiguous(last.e, b.s)){
+    if (last && !last.conflict && !b.conflict && last.name === b.name && last.room === b.room && periodsContiguous(last.e, b.s)){
       last.e = b.e;
       last.parts = (last.parts || 1) + 1;
       last.srcIdxs = (last.srcIdxs || []).concat(b.srcIdxs || []);
@@ -6185,6 +6191,23 @@ function viewEndOfDay(sit){
          '<br><span style="font-size:12.5px">课表里再也找不到下一节课了，好好休息。</span></p>';
   }
   h += '</div>';
+
+  // 放学后够时间做的长任务：保留任务推荐，但不再显示「放学后还有 X 小时 X 分钟」倒计时
+  const left = Math.max(0, 23 * 60 - state.nowMin);
+  const longTasks = (state.tasks || []).map((t, i) => ({t:t, i:i}))
+    .filter(x => x.t && x.t.m >= 30 && x.t.m <= left)
+    .sort((a, b) => b.t.m - a.t.m);
+  if (left >= 30 && longTasks.length){
+    h += '<div class="card" style="margin-top:16px;padding:14px">' +
+         '<div style="font-size:13.5px;font-weight:700">放学后可以做</div>' +
+         '<div style="font-size:11.5px;color:var(--gray);margin:4px 0 8px">这些长任务够时间做，点一条记进今天的空档记录：</div>';
+    longTasks.slice(0, 6).forEach(x => {
+      h += '<div class="taskrow" data-act="afterTask" data-i="' + x.i + '" style="padding-left:0;padding-right:0">' +
+           '<div class="tn">' + esc(x.t.name) + '<small>' + esc(x.t.tag || '') + '</small></div>' +
+           '<div class="tm">' + x.t.m + '′</div></div>';
+    });
+    h += '</div>';
+  }
 
   return h;
 }
@@ -10702,7 +10725,7 @@ async function onAction(act, el, e){
     state.logs[key] = (cur ? cur + '\n' : '') + '放学后：' + t.name + '（计划 ' + t.m + ' 分钟）';
     save();
     openLogSheet(state.nowMin);
-    toast('记进日志了，可以再补两句');
+    toast('记进空档记录了，可以再补两句');
     return;
   }
   if (act === 'taskEditName'){
