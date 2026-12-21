@@ -1250,6 +1250,21 @@ body.course-dragging .week-trash.over{background:#FDE7E2;border-color:#E23B3B;co
 .drag-ghost{position:fixed;z-index:140;pointer-events:none;transform:translate(-50%,-50%);min-width:74px;max-width:120px;padding:9px 10px;border-radius:13px;background:linear-gradient(155deg,color-mix(in srgb,var(--acc) 34%,var(--paper)),color-mix(in srgb,var(--acc) 18%,var(--paper)));border:1.5px solid color-mix(in srgb,var(--acc) 58%,transparent);border-left:3px solid var(--acc);color:color-mix(in srgb,var(--acc-d) 72%,#1E1A15);font-size:12px;font-weight:800;text-align:center;box-shadow:0 12px 24px -10px rgba(0,0,0,.35);opacity:.94}
 .drag-ghost.trash{background:#FDE7E2;border-color:#E23B3B;color:#B42318}
 .drop-preview{position:absolute;left:2px;right:2px;z-index:5;pointer-events:none;border-radius:10px;border:1.5px dashed var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent)}
+
+/* 首页课程标签：点开看教室位置 */
+.home-course-chip{border:1px solid transparent;font-family:inherit;cursor:pointer;align-items:center}
+.home-course-chip:active{opacity:.7;transform:scale(.97)}
+.hcc-arrow{font-size:13px;opacity:.65;margin-left:1px;line-height:1}
+.loc-hero{position:relative;text-align:center;padding:20px 14px 18px;border-radius:20px;background:linear-gradient(155deg,color-mix(in srgb,var(--acc) 20%,var(--paper)),color-mix(in srgb,var(--acc) 8%,var(--paper)));border:1px solid color-mix(in srgb,var(--acc) 30%,var(--line));margin:2px 0 12px}
+.loc-pin{font-size:28px;line-height:1}
+.loc-tag{font-size:10.5px;font-weight:700;color:var(--acc-d);letter-spacing:.08em;margin-top:4px}
+.loc-room{font-size:24px;font-weight:800;color:var(--acc-d);margin-top:4px;word-break:break-word;line-height:1.35}
+.loc-sub{font-size:12.5px;color:var(--gray);margin-top:4px}
+.loc-card{background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:16px;padding:6px 12px}
+.loc-row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13px;align-items:flex-start}
+.loc-row:last-child{border-bottom:0}
+.loc-row .k{color:var(--gray);flex:0 0 auto}
+.loc-row .v{font-weight:700;color:var(--ink);text-align:right;word-break:break-word}
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#FF5A2D">
@@ -6192,7 +6207,7 @@ function endOfDayInfo(){
     if (bs.length){
       return {
         kind: off === 1 ? 'tomorrow' : 'later',
-        off: off, gapDays: off - 1, week: w,
+        off: off, gapDays: off - 1, week: w, day: wd,
         count: bs.length, first: bs[0], all: bs,
         label: WEEK_CN[wd] + ' ' + (dt.getMonth() + 1) + '/' + dt.getDate(),
         isWeekend: wd >= 6
@@ -6204,20 +6219,23 @@ function endOfDayInfo(){
 
 function viewEndOfDay(sit){
   const info = endOfDayInfo();
+  const chipHtml = (info.all || []).slice(0, 4).map((b, i) =>
+    '<button type="button" class="chip on home-course-chip" data-act="homeCourse" data-week="' + info.week +
+    '" data-day="' + info.day + '" data-i="' + i + '" title="看教室位置">' +
+    hhmm(b.s) + ' ' + esc(b.short) + '<span class="hcc-arrow">›</span></button>').join('');
   let h = '<div class="empty" style="padding:26px 18px 10px"><div class="e">';
   if (info.kind === 'tomorrow'){
     h += '🌙</div><p>今天的课上完了。<br><b>明天（' + info.label.slice(0, 2) + '）有 ' + info.count + ' 门课</b>' +
          '<br><span style="font-size:12.5px">第一节 ' + hhmm(info.first.s) + ' · ' + esc(info.first.short) +
          '（' + esc(shortRoom(info.first)) + '）</span></p>';
-    h += '<div class="chips" style="justify-content:center">' +
-         info.all.slice(0, 4).map(b => '<span class="chip on">' + hhmm(b.s) + ' ' + esc(b.short) + '</span>').join('') +
-         '</div>';
+    h += '<div class="chips" style="justify-content:center">' + chipHtml + '</div>';
   } else if (info.kind === 'later'){
     h += '🌤</div><p>今天的课上完了。<br>' +
          (info.gapDays > 0 ? '接下来 <b>' + info.gapDays + ' 天没课</b>，' : '') +
          '下一次课是<br><b>' + info.label + '（第 ' + info.week + ' 周）</b>' +
          '<br><span style="font-size:12.5px">第一节 ' + hhmm(info.first.s) + ' · ' + esc(info.first.short) +
          '（' + esc(shortRoom(info.first)) + '）</span></p>';
+    h += '<div class="chips" style="justify-content:center">' + chipHtml + '</div>';
   } else {
     h += '🎉</div><p>恭喜你 ——<br><b style="font-size:17px">这学期的课已经全部上完了</b>' +
          '<br><span style="font-size:12.5px">课表里再也找不到下一节课了，好好休息。</span></p>';
@@ -6242,6 +6260,38 @@ function viewEndOfDay(sit){
   }
 
   return h;
+}
+
+/** 首页「明天 / 下一次课」的课程标签：点开看教室位置 */
+function openHomeCourse(week, day, idx){
+  const bs = blocksOf(day, week);
+  const b = bs[idx];
+  if (!b){ toast('这节课找不到了'); return; }
+  let rawRoom = String(b.label || '').trim();
+  if (!rawRoom && b.room && typeof nodeName === 'function') rawRoom = String(nodeName(b.room) || '').trim();
+  if (rawRoom === 'LE' || rawRoom === 'undefined') rawRoom = '';
+  if (!rawRoom && b.room && b.room !== 'LE') rawRoom = String(b.room).trim();
+  const roomText = rawRoom || '未填教室';
+  let h = '<div class="sheet-title"><b>教室位置</b><button class="x" data-act="closeSheet">✕</button></div>';
+  h += '<div class="loc-hero">' +
+       '<div class="loc-pin">📍</div>' +
+       '<div class="loc-tag">教室位置</div>' +
+       '<div class="loc-room">' + esc(roomText) + '</div>' +
+       '<div class="loc-sub">' + esc(b.name) + '</div>' +
+       '</div>';
+  h += '<div class="loc-card">' +
+       '<div class="loc-row"><span class="k">课程</span><span class="v">' + esc(b.name) + '</span></div>' +
+       '<div class="loc-row"><span class="k">时间</span><span class="v">' + WEEK_CN[day] + ' · 第 ' + week + ' 周 · ' + hhmm(b.s) + '–' + hhmm(b.e) + '</span></div>' +
+       '<div class="loc-row"><span class="k">教室</span><span class="v">' + esc(roomText) + '</span></div>' +
+       (b.teacher ? '<div class="loc-row"><span class="k">教师</span><span class="v">' + esc(b.teacher) + '</span></div>' : '') +
+       '<div class="loc-row"><span class="k">周次</span><span class="v">' + (b.weeks ? ('第 ' + esc(b.weeks) + ' 周') : '每周') + '</span></div>' +
+       '</div>';
+  if (!rawRoom) h += '<div class="aimap-note" style="margin-top:10px">这节课还没填教室；可以到课表里点这门课补上。</div>';
+  h += '<div class="btns" style="margin-top:14px">' +
+       '<button class="btn btn-primary" data-act="homeCourseGo" data-week="' + week + '" data-day="' + day + '" style="flex:1">在课表中查看</button>' +
+       '<button class="btn btn-ghost" data-act="closeSheet">关上</button></div>';
+  SHEET().innerHTML = h;
+  showSheet();
 }
 
 /* ---------- 4.0 空白版的引导 ---------- */
@@ -10747,6 +10797,15 @@ async function onAction(act, el, e){
     return;
   }
   if (act === 'taskAdd'){ openTaskSheet(null); return; }
+  if (act === 'homeCourse'){ openHomeCourse(Number(el.dataset.week), Number(el.dataset.day), Number(el.dataset.i)); return; }
+  if (act === 'homeCourseGo'){
+    state.week = Number(el.dataset.week) || state.week;
+    state.day = Number(el.dataset.day) || state.day;
+    state.tab = 'week';
+    closeSheet();
+    render();
+    return;
+  }
   if (act === 'afterTask'){
     const i = Number(el.dataset.i);
     const t = (state.tasks || [])[i];
@@ -11434,7 +11493,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 <div class="card">
     <p><span class="badge">校园基础版</span></p>
     <p><strong>应用名称：</strong>拾尽校园事（包名：com.campusmoments.app）</p>
-    <p><strong>版本：</strong>v1.00.0（versionCode 13612）</p>
+    <p><strong>版本：</strong>v1.00.0（versionCode 13613）</p>
     <p><strong>开发者：</strong>拾尽校园事开发者</p>
     <p><strong>联系方式：</strong><a href="mailto:yatuoli520@outlook.com">yatuoli520@outlook.com</a></p>
   </div>
