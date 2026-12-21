@@ -8661,9 +8661,23 @@ function openLogsSheet(){
            '</div>';
     });
   }
-  h += '<div class="btns" style="margin-top:14px"><button class="btn btn-ghost" data-act="closeSheet">关上</button></div>';
+  h += '<div class="btns" style="margin-top:14px">' +
+       (list.length ? '<button class="btn btn-ghost" data-act="logsClearAll" style="flex:1;color:#C0392B;border-color:rgba(192,57,43,.35)">一键删除全部（' + list.length + ' 条）</button>' : '') +
+       '<button class="btn btn-ghost" data-act="closeSheet">关上</button></div>';
   SHEET().innerHTML = h;
   showSheet();
+}
+
+/** 一键清空空档记录（会先确认；清空后不能恢复） */
+function clearAllLogs(){
+  const n = Object.keys(state.logs || {}).length;
+  if (!n){ toast('没有空档记录'); return; }
+  askConfirm('清空全部 ' + n + ' 条空档记录？清空后不能恢复。', () => {
+    state.logs = {};
+    save();
+    render();
+    toast('已清空 ' + n + ' 条空档记录');
+  });
 }
 
 let logEditingKey = null;
@@ -8852,7 +8866,9 @@ function viewMe(sit, card){
        '<input class="sel" type="date" value="' + termEndISO() + '" onchange="setSetting(\'termEnd\', this.value)"></div>';
   h += '<div class="aimap-note" style="margin:-4px 0 8px">国内多数高校一学期 18 周左右：16 周教学 + 2 周考试。也有 20 周、22 周的，按你们校历来。</div>';
   h += '<div class="setrow"><div class="l">空档记录<small>' + logCount + ' 条 · 记下每段空档干了什么</small></div>' +
-       '<button class="btn btn-ghost" data-act="logsOpen" style="padding:8px 12px;font-size:12px">查看</button></div>';
+       '<div style="display:flex;gap:6px;align-items:center">' +
+       (logCount ? '<button class="btn btn-ghost" data-act="logsClearAll" style="padding:8px 10px;font-size:12px;color:#C0392B;border-color:rgba(192,57,43,.35)">一键删除</button>' : '') +
+       '<button class="btn btn-ghost" data-act="logsOpen" style="padding:8px 12px;font-size:12px">查看</button></div></div>';
   h += '<div class="setrow"><div class="l">课堂笔记<small>' + noteCount + ' 条 · 按学科记</small></div>' +
        '<button class="btn btn-ghost" data-act="tab" data-v="notes" style="padding:8px 12px;font-size:12px">打开</button></div>';
   h += '<div class="setrow"><div class="l">调试时间<small>手动拨时间、切周次，平时不用点</small></div>' +
@@ -10663,6 +10679,7 @@ async function onAction(act, el, e){
   if (act === 'noteImg'){ /* 点图片先不做全屏 */ return; }
   if (act === 'subjSave'){ saveSubject(); return; }
   if (act === 'logsOpen'){ openLogsSheet(); return; }
+  if (act === 'logsClearAll'){ clearAllLogs(); return; }
   if (act === 'logOpenKey'){ openLogByKey(el.dataset.k); return; }
   if (act === 'logDelKey'){ delete state.logs[el.dataset.k]; render(); openLogsSheet(); toast('删掉了'); return; }
   if (act === 'logSaveKey'){
@@ -11362,7 +11379,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 <div class="card">
     <p><span class="badge">校园基础版</span></p>
     <p><strong>应用名称：</strong>拾尽校园事（包名：com.campusmoments.app）</p>
-    <p><strong>版本：</strong>v1.00.0（versionCode 13609）</p>
+    <p><strong>版本：</strong>v1.00.0（versionCode 13610）</p>
     <p><strong>开发者：</strong>拾尽校园事开发者</p>
     <p><strong>联系方式：</strong><a href="mailto:yatuoli520@outlook.com">yatuoli520@outlook.com</a></p>
   </div>
