@@ -657,13 +657,13 @@ svg{display:block}
 /* 全屏时钟：深色模式（浅色纸面 / 深夜黑底两套，独立保存） */
 .clock-page.dark{
   background:
-    radial-gradient(58% 42% at 12% 8%,rgba(255,90,45,.16),transparent 72%),
-    radial-gradient(58% 44% at 92% 84%,rgba(45,212,191,.13),transparent 74%),
+    radial-gradient(58% 42% at 12% 8%,color-mix(in srgb,var(--acc) 20%,transparent),transparent 72%),
+    radial-gradient(58% 44% at 92% 84%,color-mix(in srgb,var(--acc) 9%,transparent),transparent 74%),
     #0D1117;
   color:#F6F1E7;
 }
 .clock-page.dark .clk-hm{color:#FBF7EE;text-shadow:0 0 44px rgba(255,255,255,.12)}
-.clock-page.dark .clk-ss{color:#FF7A50;text-shadow:0 0 22px rgba(255,90,45,.35)}
+.clock-page.dark .clk-ss{color:var(--acc);text-shadow:0 0 22px color-mix(in srgb,var(--acc) 38%,transparent)}
 .clock-page.dark .clk-week{color:rgba(255,255,255,.66)}
 .clock-page.dark .clk-date{color:rgba(255,255,255,.42)}
 .clock-page.dark .clkbtn{background:rgba(255,255,255,.10);color:#F3EEE4;border-color:rgba(255,255,255,.18);
@@ -671,9 +671,15 @@ svg{display:block}
 .clock-page.dark .clkbtn.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .clock-page.dark .clk-tip{color:rgba(255,255,255,.36)}
 .harmony-shell .clock-page.dark::before{content:"";position:absolute;left:0;right:0;top:0;height:max(env(safe-area-inset-top),32px);background:var(--paper);z-index:3;pointer-events:none}
+.clk-themes{position:absolute;left:0;right:0;bottom:112px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 18px;z-index:2}
+.clk-theme-dot{width:24px;height:24px;border-radius:50%;padding:0;border:2px solid var(--paper);box-shadow:0 0 0 1px rgba(30,26,21,.22),0 2px 8px rgba(0,0,0,.12)}
+.clk-theme-dot.on{box-shadow:0 0 0 2px var(--ink),0 2px 8px rgba(0,0,0,.16);transform:scale(1.08)}
+.clock-page.dark .clk-theme-dot{border-color:rgba(255,255,255,.78);box-shadow:0 0 0 1px rgba(255,255,255,.22),0 2px 8px rgba(0,0,0,.35)}
+.clock-page.dark .clk-theme-dot.on{box-shadow:0 0 0 2px #fff,0 2px 8px rgba(0,0,0,.35)}
 @media (orientation: landscape){
   .clk-tip{bottom:14px}
   .clk-controls{bottom:40px}
+  .clk-themes{bottom:82px}
 }
 .sheet .handle{width:38px;height:4px;border-radius:4px;background:#D8D2C6;margin:0 auto 14px}
 .sheet h3{margin:0 0 4px;font-size:16px}
@@ -1183,6 +1189,8 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 .pseg-head::after{content:"";height:1px;flex:1;background:color-mix(in srgb,var(--acc) 24%,var(--line))}
 .ttrow>div:first-child{color:var(--acc-d)!important;font-weight:700}
 .period-count .stepper button:disabled{opacity:.35}
+.pcount-grid{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px}
+.pcount-grid .period-count{margin:0}
 .ttedit{background:rgba(255,255,255,.56);border:1px solid var(--line);border-radius:15px;padding:10px;margin-bottom:8px}
 .ttedit .tt-name{width:100%;box-sizing:border-box;padding:10px 11px;border-radius:11px;border:1px solid var(--line);background:var(--white);font:inherit;font-size:14px;color:var(--ink)}
 .ttedit .tt-times{display:flex;gap:8px;margin-top:7px}
@@ -1190,6 +1198,19 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 .ttedit .tt-times input{width:100%;min-width:0;box-sizing:border-box;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:var(--white);font:inherit;font-size:14px;color:var(--ink)}
 .liquid-glass .ttedit{background:linear-gradient(145deg,rgba(255,255,255,.58),rgba(255,255,255,.26));border-color:rgba(255,255,255,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.94)}
 .liquid-glass .ttedit input{background:rgba(255,255,255,.56);border-color:rgba(255,255,255,.86)}
+.nv-gallery{margin-top:14px;position:relative}
+.nv-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;border-radius:16px;scrollbar-width:none;touch-action:pan-x}
+.nv-track::-webkit-scrollbar{display:none}
+.nv-slide{flex:0 0 100%;scroll-snap-align:center;position:relative;min-width:0}
+.nv-slide img{width:100%;height:auto;max-height:420px;object-fit:contain;display:block;border-radius:16px;background:var(--soft)}
+.nv-editimg{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(18,23,31,.72);color:#fff;font-size:17px;line-height:34px;text-align:center;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.35)}
+.nv-gcount{text-align:center;font-size:11px;color:var(--gray);margin-top:7px;font-variant-numeric:tabular-nums}
+.nv-gdots{display:flex;justify-content:center;gap:6px;margin-top:6px}
+.nv-gdot{width:6px;height:6px;border-radius:50%;background:var(--line);transition:all .2s}
+.nv-gdot.on{width:18px;border-radius:3px;background:var(--acc)}
+.subjrow{gap:8px}
+.subjdrag{flex:0 0 auto;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--soft);color:var(--acc-d);font-size:18px;line-height:1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.subjrow.dragging{opacity:.55;background:var(--acc-l);border-radius:12px}
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#FF5A2D">
@@ -1223,6 +1244,7 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
           <div class="clk-date"></div>
         </div>
       </div>
+      <div class="clk-themes" id="clkThemes"></div>
       <div class="clk-controls">
         <button class="clkbtn" data-act="clockOrient">方向：自动</button>
         <button class="clkbtn" data-act="clockLock">🔓 未锁定</button>
@@ -2746,13 +2768,14 @@ function dayParts(){
   //   noonGap = 第 i 节和第 i+1 节之间（0 开始）；eveGap 同理
   if (!dp.auto){
     const P = periodsNow();
+    const PC = inferPeriodCounts(P);
     const gapAt = (i, which) => {
       const k = Math.max(0, Math.min(P.length - 2, Number(i)));
       return which === 'start' ? P[k][1] : P[k + 1][0];
     };
-    const noonGap = Math.max(0, Math.min(P.length - 2, dp.noonGap == null ? 3 : Number(dp.noonGap) || 0));
+    const noonGap = Math.max(0, Math.min(P.length - 2, dp.noonGap == null ? PC.morning - 1 : Number(dp.noonGap) || 0));
     // 默认：最后一个上午节（第 4 节）之后、最后一个下午节之后（标准 4 节下午时是第 8 节后）
-    const eveGap  = Math.max(0, Math.min(P.length - 2, dp.eveGap == null ? P.length - 4 : Number(dp.eveGap) || 0));
+    const eveGap  = Math.max(0, Math.min(P.length - 2, dp.eveGap == null ? PC.morning + PC.afternoon - 1 : Number(dp.eveGap) || 0));
     return {
       wake: Number(dp.wake) || fallback.wake,
       noon: gapAt(noonGap, 'start'),
@@ -4571,13 +4594,14 @@ function ipEnsureOverlay(){
     '<div class="ip-stage"><div class="ip-wrap"><canvas id="ipCanvas"></canvas><div class="ip-crop" id="ipCrop"></div></div></div>' +
     '<div class="ip-tools">' +
       '<button class="ip-tool on" data-tool="marker">马克笔</button>' +
+      '<button class="ip-tool" data-tool="doodle">涂鸦笔</button>' +
       '<button class="ip-tool" data-tool="mosaic">马赛克</button>' +
       '<button class="ip-tool" data-tool="crop">裁剪</button>' +
       '<button class="ip-tool" data-ip="applyCrop">应用裁剪</button>' +
-      '<button class="ip-tool" data-ip="undo">撤销</button>' +
+      '<button class="ip-tool" data-ip="undo" title="撤销" aria-label="撤销">↶</button>' +
       '<button class="ip-tool" data-ip="reset">重置</button>' +
       '<select class="ip-size" id="ipSize" title="输出尺寸"><option value="1200">输出 1200</option><option value="800">输出 800</option><option value="0">保持当前尺寸</option></select>' +
-      '<div class="ip-hint">图只在本机处理，不会上传给图片模型。马克笔圈重点；马赛克可盖住姓名、学号、二维码等。</div>' +
+      '<div class="ip-hint">图只在本机处理。马克笔圈重点、涂鸦笔画线条；马赛克可盖住姓名、学号、二维码等。</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;align-items:center">' +
         '<button class="ip-color on" data-color="#FF5A2D" style="background:#FF5A2D" title="橙色"></button>' +
         '<button class="ip-color" data-color="#E23B3B" style="background:#E23B3B" title="红色"></button>' +
@@ -4600,7 +4624,9 @@ function ipSetTool(tool){
       ? '在图上拖一个框，再点「应用裁剪」。'
       : tool === 'mosaic'
         ? '在图上刷马赛克，遮住姓名、学号、二维码等；输出仍是图片，只在本机处理。'
-        : '在图上用马克笔圈重点；图只在本机处理，不会上传给图片模型。';
+        : tool === 'doodle'
+          ? '用涂鸦笔画线条、圈画或写字；图只在本机处理。点 ↶ 可以撤销。'
+          : '用马克笔在图上圈重点（半透明荧光）；图只在本机处理。点 ↶ 可以撤销。';
   }
 }
 
@@ -4688,15 +4714,19 @@ function ipPointerDown(ev){
   }
   ipSnapshot();
   s.last = p;
-  if (s.tool === 'marker'){
+  if (s.tool === 'marker' || s.tool === 'doodle'){
     s.ctx.strokeStyle = s.color;
-    s.ctx.lineWidth = Math.max(4, Math.round(Math.max(s.work.width, s.work.height) / 110));
+    s.ctx.globalAlpha = s.tool === 'marker' ? 0.42 : 1;
+    s.ctx.lineWidth = s.tool === 'marker'
+      ? Math.max(10, Math.round(Math.max(s.work.width, s.work.height) / 90))
+      : Math.max(2, Math.round(Math.max(s.work.width, s.work.height) / 260));
     s.ctx.lineCap = 'round';
     s.ctx.lineJoin = 'round';
     s.ctx.beginPath();
     s.ctx.moveTo(p.x, p.y);
     s.ctx.lineTo(p.x + .1, p.y + .1);
     s.ctx.stroke();
+    s.ctx.globalAlpha = 1;
   } else {
     ipDrawMosaic(s, p.x, p.y);
   }
@@ -4720,15 +4750,19 @@ function ipPointerMove(ev){
     }
     return;
   }
-  if (s.tool === 'marker'){
+  if (s.tool === 'marker' || s.tool === 'doodle'){
     s.ctx.strokeStyle = s.color;
-    s.ctx.lineWidth = Math.max(4, Math.round(Math.max(s.work.width, s.work.height) / 110));
+    s.ctx.globalAlpha = s.tool === 'marker' ? 0.42 : 1;
+    s.ctx.lineWidth = s.tool === 'marker'
+      ? Math.max(10, Math.round(Math.max(s.work.width, s.work.height) / 90))
+      : Math.max(2, Math.round(Math.max(s.work.width, s.work.height) / 260));
     s.ctx.lineCap = 'round';
     s.ctx.lineJoin = 'round';
     s.ctx.beginPath();
     s.ctx.moveTo(s.last.x, s.last.y);
     s.ctx.lineTo(p.x, p.y);
     s.ctx.stroke();
+    s.ctx.globalAlpha = 1;
   } else {
     ipDrawMosaic(s, p.x, p.y);
   }
@@ -5399,6 +5433,17 @@ function applyClockOrient(){
     db.textContent = state.settings.clockDark ? '☀ 浅色' : '🌙 深色';
     db.classList.toggle('on', state.settings.clockDark === true);
   }
+  const cur = themeOf().id;
+  el.querySelectorAll('.clk-theme-dot').forEach(d => d.classList.toggle('on', d.dataset.v === cur));
+}
+function renderClockThemes(){
+  const el = document.getElementById('clkThemes');
+  if (!el) return;
+  const cur = themeOf().id;
+  el.innerHTML = THEMES.map(t =>
+    '<button type="button" class="clk-theme-dot' + (t.id === cur ? ' on' : '') +
+    '" data-act="clockTheme" data-v="' + t.id + '" style="background:' + t.acc +
+    '" aria-label="' + t.name + '" title="' + t.name + '"></button>').join('');
 }
 function clockDarkToggle(){
   state.settings.clockDark = state.settings.clockDark !== true;
@@ -5450,6 +5495,7 @@ function openClock(){
   const el = document.getElementById('clockPage');
   if (!el) return;
   el.classList.add('on');
+  renderClockThemes();
   setSystemOrientation(clockOrient);
   applyClockOrient();
   clockTick();
@@ -5458,7 +5504,7 @@ function openClock(){
   if (!el.__bound){
     el.__bound = true;
     el.addEventListener('click', ev => {
-      if (ev.target.closest('.clk-controls')) return;
+      if (ev.target.closest('.clk-controls') || ev.target.closest('.clk-themes')) return;
       closeClock();
     });
     window.addEventListener('resize', clockOnResize);
@@ -5691,7 +5737,8 @@ async function exportAllData(){
       buffer: s.buffer, early: s.early, earlyMin: s.earlyMin, earlyPeriods: s.earlyPeriods,
       dorm: s.dorm, notify: s.notify, notifyLead: s.notifyLead, notifyLogs: s.notifyLogs,
       termStart: s.termStart, termWeeks: s.termWeeks,
-      theme: s.theme, answerBook: s.answerBook, allowIdle: s.allowIdle, dayParts: s.dayParts,
+      theme: s.theme, answerBook: s.answerBook, clockDark: s.clockDark, periodCounts: s.periodCounts,
+      allowIdle: s.allowIdle, dayParts: s.dayParts,
     },
   };
   const json = JSON.stringify(bundle);
@@ -5762,10 +5809,10 @@ async function importBackupFile(input){
 function applyBackup(b){
   // 课表 / 作息 / 任务
   state.timetable = b.timetable ? (sanitizeTT(b.timetable) || {}) : {};
-  if (Array.isArray(b.periods) && b.periods.length >= 8 && b.periods.length <= 14){
+  if (Array.isArray(b.periods) && b.periods.length >= 3 && b.periods.length <= 16){
     const ps = b.periods.map(x => Array.isArray(x) ? [Number(x[0]), Number(x[1])] : null)
       .filter(x => x && isFinite(x[0]) && isFinite(x[1]) && x[1] > x[0]);
-    if (ps.length >= 8 && ps.length <= 14) state.periods = ps;
+    if (ps.length >= 3 && ps.length <= 16) state.periods = ps;
   }
   if (Array.isArray(b.tasks) && b.tasks.length){
     state.tasks = b.tasks.filter(t => t && t.name && isFinite(Number(t.m)))
@@ -5795,7 +5842,7 @@ function applyBackup(b){
   // 设置（只合并安全字段，不动 AI 配置）
   const st = b.settings || {};
   ['buffer','early','earlyMin','earlyPeriods','dorm','notify','notifyLead','notifyLogs',
-   'termStart','termWeeks','theme','answerBook','clockDark','allowIdle','dayParts'].forEach(k => {
+   'termStart','termWeeks','theme','answerBook','clockDark','periodCounts','allowIdle','dayParts'].forEach(k => {
     if (st[k] !== undefined && st[k] !== null) state.settings[k] = st[k];
   });
   // 地图：比例尺先就位，再装地图（边权按比例尺算）
@@ -6613,14 +6660,16 @@ function shortRoom(b){
 function viewWeek(sit){
   const P = periodsNow();
   const ROW = 30, HEAD = 18, GAP = 9, NOON = 24, EVE = 24;
-  const AFTERNOON = Math.max(1, P.length - 7);   // 上午 4 节 + 晚上 3 节固定，其余是下午
-  const EVE_IDX = P.length - 3;                  // 晚上第一节
-  const breakBefore = new Set([2]);              // 上午第 3 节前
-  for (let k = 2; k < AFTERNOON; k += 2) breakBefore.add(4 + k);   // 下午每个大节之间
+  const PC = inferPeriodCounts(P);
+  const NOON_IDX = PC.morning;                    // 下午第一节
+  const EVE_IDX = PC.morning + PC.afternoon;      // 晚上第一节
+  const breakBefore = new Set();                  // 两个大节之间休息 15 分钟
+  for (let k = 2; k < PC.morning; k += 2) breakBefore.add(k);
+  for (let k = 2; k < PC.afternoon; k += 2) breakBefore.add(PC.morning + k);
   const tops = []; let y = HEAD;
   P.forEach((p, i) => {
     if (breakBefore.has(i)) y += GAP;      // 两个大节之间休息 15 分钟
-    if (i === 4) y += NOON;                 // 中午 12:00–14:00
+    if (i === NOON_IDX) y += NOON;          // 上午 / 下午之间
     if (i === EVE_IDX) y += EVE;            // 下午 / 晚上隔开
     tops.push(y); y += ROW;
   });
@@ -6686,7 +6735,7 @@ function viewWeek(sit){
   breakBefore.forEach(i => {
     h += '<div style="position:absolute;top:' + (tops[i] - GAP + 1) + 'px;left:0;right:2px;text-align:right;font-size:8px;color:var(--acc)">15′</div>';
   });
-  h += '<div style="position:absolute;top:' + (tops[4] - NOON + 4) + 'px;left:0;right:2px;text-align:right;font-size:8px;color:var(--acc-d);opacity:.72">中午</div>';
+  h += '<div style="position:absolute;top:' + (tops[NOON_IDX] - NOON + 4) + 'px;left:0;right:2px;text-align:right;font-size:8px;color:var(--acc-d);opacity:.72">中午</div>';
   h += '<div style="position:absolute;top:' + (tops[EVE_IDX] - EVE + 4) + 'px;left:0;right:2px;text-align:right;font-size:8px;color:var(--acc-d);opacity:.72">晚饭</div>';
   h += '</div>';
 
@@ -6696,7 +6745,7 @@ function viewWeek(sit){
     h += '<div style="flex:0 0 ' + DAYW + 'px;position:relative;border-radius:8px;background:' +
          (d === state.day ? 'var(--acc-l)' : 'var(--soft)') + '">';
     // 中午带 / 晚饭带
-    h += '<div style="position:absolute;left:2px;right:2px;top:' + (tops[4] - NOON) + 'px;height:' + (NOON - 2) +
+    h += '<div style="position:absolute;left:2px;right:2px;top:' + (tops[NOON_IDX] - NOON) + 'px;height:' + (NOON - 2) +
          'px;border-radius:4px;background:rgba(18,23,31,.055)"></div>';
     h += '<div style="position:absolute;left:2px;right:2px;top:' + (tops[EVE_IDX] - EVE) + 'px;height:' + (EVE - 2) +
          'px;border-radius:4px;background:rgba(18,23,31,.055)"></div>';
@@ -6745,10 +6794,10 @@ function weekFinished(day, nowMin){
 }
 
 /* ---------- 5.7 课表编辑：点格子改课 / 课时表 / 日志 ---------- */
-/** 当前作息：上午 4 节 + 可变下午节数 + 晚上 3 节；允许 8–14 节。 */
+/** 当前作息：上午 / 下午 / 晚上三段都可增减；允许 3–16 节。 */
 const periodsNow = () => {
   const p = state && state.periods;
-  if (Array.isArray(p) && p.length >= 8 && p.length <= 14 &&
+  if (Array.isArray(p) && p.length >= 3 && p.length <= 16 &&
       p.every(x => Array.isArray(x) && x.length >= 2 && Number.isFinite(x[0]) && Number.isFinite(x[1]) && x[1] > x[0])) {
     return p;
   }
@@ -6916,16 +6965,32 @@ let ttDraft = null, ttMode = 'course';
 function openTimetableSheet(){
   ttDraft = JSON.parse(JSON.stringify(state.timetable || {}));
   periodDraft = periodsNow().map(p => p.slice());
+  periodDraftCounts = inferPeriodCounts(periodDraft);
   renderTimetableSheet();
   showSheet();
 }
 
 let periodDraft = null;
+let periodDraftCounts = null;
 let periodHeadHtml = '';
-function periodAfternoonCount(ps){ return Math.max(1, (ps || periodsNow()).length - 7); }
-function periodLabelFor(i, total){
-  if (i < 4) return '上午';
-  if (i < total - 3) return '下午';
+/** 上午 / 下午 / 晚上各几节；保存过就按保存的来，没保存过按默认 4/4/3 或旧数据推断 */
+function inferPeriodCounts(ps){
+  const P = ps || periodsNow();
+  let m = 4, a = Math.max(1, P.length - 7), e = 3;
+  const d = state && state.settings && state.settings.periodCounts;
+  if (d && Number.isFinite(+d.morning) && Number.isFinite(+d.afternoon) && Number.isFinite(+d.evening)){
+    m = Math.round(+d.morning); a = Math.round(+d.afternoon); e = Math.round(+d.evening);
+  }
+  if (!(m >= 1 && a >= 1 && e >= 1 && m + a + e === P.length)){
+    m = Math.min(4, Math.max(1, P.length - 2));
+    e = Math.min(3, Math.max(1, P.length - m - 1));
+    a = Math.max(1, P.length - m - e);
+  }
+  return {morning:m, afternoon:a, evening:e};
+}
+function periodLabelFor(i, counts){
+  if (i < counts.morning) return '上午';
+  if (i < counts.morning + counts.afternoon) return '下午';
   return '晚上';
 }
 
@@ -6944,19 +7009,27 @@ function readPeriodInputs(){
 
 function renderPeriodTable(head){
   if (!periodDraft) periodDraft = periodsNow().map(p => p.slice());
+  if (!periodDraftCounts) periodDraftCounts = inferPeriodCounts(periodDraft);
   periodHeadHtml = head;
   const ps = periodDraft;
-  const n = periodAfternoonCount(ps);
+  const counts = periodDraftCounts;
   let h = head;
-  h += '<div class="period-count"><div><b>下午课数量</b><small>上午 4 节 · 下午 ' + n + ' 节 · 晚上 3 节；上午、晚上节数固定</small></div>' +
-       '<div class="stepper"><button type="button" data-act="periodAfternoon" data-d="-1"' + (n <= 1 ? ' disabled' : '') + '>−</button>' +
-       '<span class="v">' + n + ' 节</span>' +
-       '<button type="button" data-act="periodAfternoon" data-d="1"' + (n >= 7 ? ' disabled' : '') + '>+</button></div></div>';
-  h += '<div class="pcount-hint">加减只增删「下午」的节次；每一节的开始 / 结束时间都能在下面继续改，改完点「存下」。</div>';
+  h += '<div class="pcount-hint">上午、下午、晚上都可以点 − / + 增减节数（每段 1–8 节，总共最多 16 节）；每一节的开始 / 结束时间都能在下面继续改，改完点「存下」。</div>';
+  const defs = [['morning', '上午课数量'], ['afternoon', '下午课数量'], ['evening', '晚上课数量']];
+  h += '<div class="pcount-grid">';
+  defs.forEach(([key, label]) => {
+    const n = counts[key];
+    const canAdd = n < 8 && ps.length < 16;
+    h += '<div class="period-count"><div><b>' + label + '</b><small>' + n + ' 节</small></div>' +
+         '<div class="stepper"><button type="button" data-act="periodCount" data-seg="' + key + '" data-d="-1"' + (n <= 1 ? ' disabled' : '') + '>−</button>' +
+         '<span class="v">' + n + ' 节</span>' +
+         '<button type="button" data-act="periodCount" data-seg="' + key + '" data-d="1"' + (canAdd ? '' : ' disabled') + '>+</button></div></div>';
+  });
+  h += '</div>';
   h += '<div class="period-list">';
   let lastSeg = '';
   ps.forEach((p, i) => {
-    const seg = periodLabelFor(i, ps.length);
+    const seg = periodLabelFor(i, counts);
     if (seg !== lastSeg){ h += '<div class="pseg-head">' + seg + '</div>'; lastSeg = seg; }
     h += '<div class="ttrow"><div style="flex:0 0 30px;font-size:12px;color:var(--gray)">' + (i + 1) + '</div>' +
          '<input class="tp-start" type="time" data-i="' + i + '" value="' + hhmm(p[0]) + '" style="flex:1 1 0">' +
@@ -7078,6 +7151,7 @@ function clearLog(){
 /* 作息时间：第 N 节几点开始、几点结束 */
 function openPeriodsSheet(){
   periodDraft = periodsNow().map(p => p.slice());
+  periodDraftCounts = inferPeriodCounts(periodDraft);
   const head = '<div class="sheet-title"><b>作息时间</b><button class="x" data-act="closeSheet">✕</button></div>';
   renderPeriodTable(head);
   showSheet();
@@ -7092,18 +7166,23 @@ function savePeriods(){
     if (s == null || e == null || e <= s) return;
     next.push([s, e]);
   });
-  if (next.length < 8 || next.length > 14) { toast('作息节数要在 8–14 节之间，先检查有没有时间没填对'); return; }
+  if (next.length < 3 || next.length > 16) { toast('总节数要在 3–16 节之间，先检查有没有时间没填对'); return; }
   next.sort((a, b) => a[0] - b[0]);
   state.periods = next;
+  state.settings.periodCounts = periodDraftCounts || inferPeriodCounts(next);
   periodDraft = null;
+  periodDraftCounts = null;
   save();
   closeSheet(); render();
-  toast('作息改好了：共 ' + next.length + ' 节，下午 ' + periodAfternoonCount(next) + ' 节');
+  const c = inferPeriodCounts(next);
+  toast('作息改好了：共 ' + next.length + ' 节（上午 ' + c.morning + ' · 下午 ' + c.afternoon + ' · 晚上 ' + c.evening + '）');
 }
 
 function resetPeriods(){
   state.periods = JSON.parse(JSON.stringify(PERIODS));
+  state.settings.periodCounts = {morning:4, afternoon:4, evening:3};
   periodDraft = null;
+  periodDraftCounts = null;
   save();
   closeSheet(); render(); toast('已恢复默认作息');
 }
@@ -7732,22 +7811,49 @@ function renderNoteView(){
   h += '<div id="noteBodyView" class="nv-body" contenteditable="true" spellcheck="false">' +
        (n.txt ? esc(n.txt) : '<span style="color:var(--gray2)">（没有文字，只有图片）</span>') + '</div>';
 
-  // 图片
+  // 图片：横向滑动切换；每张右上/右下可点 ✎ 编辑
   if (n.imgs && n.imgs.length){
-    h += '<div class="nv-imgs">' + n.imgs.map(u => '<img src="' + u + '" onclick="openImage(this.src)">').join('') + '</div>';
+    h += '<div class="nv-gallery">' +
+      '<div class="nv-track" id="noteTrack">' +
+      n.imgs.map((u, i) =>
+        '<div class="nv-slide"><img src="' + u + '" onclick="openImage(this.src)" alt="笔记图片 ' + (i + 1) + '">' +
+        '<button type="button" class="nv-editimg" data-act="noteImgEdit" data-i="' + i + '" title="编辑图片" aria-label="编辑图片">✎</button></div>'
+      ).join('') +
+      '</div>' +
+      (n.imgs.length > 1
+        ? '<div class="nv-gcount" id="nvCount">1 / ' + n.imgs.length + '</div><div class="nv-gdots" id="nvDots">' +
+          n.imgs.map((_, i) => '<span class="nv-gdot' + (i === 0 ? ' on' : '') + '"></span>').join('') + '</div>'
+        : '') +
+      '</div>';
   }
 
-  h += '<div class="nv-tip">正文可以直接改，改完自动存。</div>';
+  h += '<div class="nv-tip">正文可以直接改，改完自动存。' + (n.imgs && n.imgs.length ? '图片可左右滑动切换，点图上的 ✎ 可裁剪 / 马克笔 / 涂鸦。' : '') + '</div>';
   h += '<div class="btns" style="margin-top:14px">' +
        '<button class="btn btn-primary" data-act="noteEdit" data-id="' + n.id + '">编辑</button>' +
        '<button class="btn btn-ghost" data-act="noteCopy" data-id="' + n.id + '">复制</button>' +
-       '<button class="btn btn-ghost" data-act="noteAi" data-id="' + n.id + '">AI 总结</button>' +
        '</div>';
   h += '<div class="btns" style="margin-top:10px">' +
        '<button class="btn btn-ghost" data-act="noteDel" data-id="' + n.id + '" style="color:var(--acc-d)">删掉这条</button>' +
        '</div>';
   SHEET().innerHTML = h;
   bindNoteViewEdit();
+  bindNoteGallery();
+}
+
+/** 笔记图片横向滑动：更新圆点和 «1 / N» */
+function bindNoteGallery(){
+  const track = document.getElementById('noteTrack');
+  if (!track) return;
+  const dots = Array.from(document.querySelectorAll('.nv-gdot'));
+  const count = document.getElementById('nvCount');
+  if (!dots.length) return;
+  let timer = null;
+  const sync = () => {
+    const i = Math.max(0, Math.min(dots.length - 1, Math.round(track.scrollLeft / Math.max(1, track.clientWidth))));
+    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+    if (count) count.textContent = (i + 1) + ' / ' + dots.length;
+  };
+  track.addEventListener('scroll', () => { clearTimeout(timer); timer = setTimeout(sync, 60); }, {passive:true});
 }
 
 /* ---------- 笔记：AI 总结（复制提示词，粘回结果） ---------- */
@@ -8006,6 +8112,8 @@ function renderNoteSheet(){
   if (d.imgs.length){
     h += '<div class="nc-imgs" style="margin-top:10px">' +
          d.imgs.map((u, i) => '<div style="position:relative"><img src="' + u + '" onclick="openImage(this.src)">' +
+           '<button data-act="noteDraftImgEdit" data-i="' + i + '" title="编辑图片" aria-label="编辑图片" style="position:absolute;left:2px;top:2px;width:20px;height:20px;' +
+           'border-radius:50%;background:rgba(18,23,31,.72);color:#fff;font-size:12px;line-height:20px;text-align:center;padding:0">✎</button>' +
            '<button data-act="noteDelImg" data-i="' + i + '" style="position:absolute;right:2px;top:2px;width:20px;height:20px;' +
            'border-radius:50%;background:rgba(18,23,31,.72);color:#fff;font-size:12px;line-height:20px;text-align:center">×</button></div>').join('') +
          '</div>';
@@ -8131,15 +8239,69 @@ function openNewSubject(){
 function openSubjectManage(){
   const subs = noteSubjects();
   let h = '<div class="sheet-title"><b>管理学科</b><button class="x" data-act="closeSheet">✕</button></div>';
-  h += '<div style="font-size:11.5px;color:var(--gray);margin-bottom:10px">删学科会把它下面的笔记一起删掉，删之前会再问一次。</div>';
+  h += '<div style="font-size:11.5px;color:var(--gray);margin-bottom:10px">按住每行左边的 ☰ 上下拖动，可以调整学科顺序，顺序会记住；删学科会把它下面的笔记一起删掉，删之前会再问一次。</div>';
   subs.forEach(x => {
     const n = noteCountOf(x.id);
-    h += '<div class="subjrow"><div><b>' + esc(x.name) + '</b><small>' + n + ' 条笔记</small></div>' +
+    h += '<div class="subjrow" data-sid="' + x.id + '"><span class="subjdrag" title="拖动调整顺序" aria-label="拖动调整顺序">☰</span>' +
+         '<div style="flex:1 1 auto;min-width:0"><b>' + esc(x.name) + '</b><small>' + n + ' 条笔记</small></div>' +
          '<button class="mini" data-act="subjDel" data-v="' + x.id + '">删除</button></div>';
   });
   h += '<div class="btns" style="margin-top:14px"><button class="btn btn-ghost" data-act="noteNewSubject">＋ 加学科</button></div>';
   SHEET().innerHTML = h;
   showSheet();
+  bindSubjectDrag();
+}
+
+/** 管理学科：按住 ☰ 上下拖动排序（触摸 / 鼠标都走 Pointer Events） */
+function bindSubjectDrag(){
+  const sheet = SHEET();
+  const rows = () => Array.from(sheet.querySelectorAll('.subjrow[data-sid]'));
+  sheet.querySelectorAll('.subjdrag').forEach(handle => {
+    let row = null, startY = 0, moved = false;
+    const onMove = e => {
+      if (!row) return;
+      e.preventDefault();
+      if (Math.abs(e.clientY - startY) > 4) moved = true;
+      const y = e.clientY;
+      const hit = rows().find(r => r !== row && y >= r.getBoundingClientRect().top && y <= r.getBoundingClientRect().bottom);
+      if (hit){
+        const rc = hit.getBoundingClientRect();
+        row.parentNode.insertBefore(row, y < rc.top + rc.height / 2 ? hit : hit.nextSibling);
+      }
+    };
+    const onEnd = e => {
+      if (!row) return;
+      row.classList.remove('dragging');
+      sheet.removeEventListener('pointermove', onMove);
+      sheet.removeEventListener('pointerup', onEnd);
+      sheet.removeEventListener('pointercancel', onEnd);
+      const dragRow = row;
+      row = null;
+      if (!moved) return;
+      const map = {};
+      noteSubjects().forEach(s => { map[s.id] = s; });
+      const next = rows().map(r => map[r.dataset.sid]).filter(Boolean);
+      if (next.length === noteSubjects().length && next.length){
+        state.subjects = next;
+        save();
+        render();
+        openSubjectManage();
+        toast('学科顺序已保存');
+      }
+    };
+    handle.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      row = handle.closest('.subjrow');
+      if (!row) return;
+      startY = e.clientY;
+      moved = false;
+      row.classList.add('dragging');
+      try { handle.setPointerCapture(e.pointerId); } catch(err){}
+      sheet.addEventListener('pointermove', onMove);
+      sheet.addEventListener('pointerup', onEnd);
+      sheet.addEventListener('pointercancel', onEnd);
+    });
+  });
 }
 
 function saveSubject(){
@@ -8166,9 +8328,9 @@ function logEntries(){
 
 function openLogsSheet(){
   const list = logEntries();
-  let h = '<div class="sheet-title"><b>我的日志</b><button class="x" data-act="closeSheet">✕</button></div>';
+  let h = '<div class="sheet-title"><b>空档记录</b><button class="x" data-act="closeSheet">✕</button></div>';
   if (!list.length){
-    h += '<div style="font-size:13px;color:var(--gray);padding:10px 0">还没有日志。首页「今天的空档」里，每段都有「记一笔」。</div>';
+    h += '<div style="font-size:13px;color:var(--gray);padding:10px 0">还没有空档记录。首页「今天的空档」里，每段都有「记一笔」。</div>';
   } else {
     list.forEach((l, i) => {
       h += '<div class="logrow">' +
@@ -8188,7 +8350,7 @@ let logEditingKey = null;
 function openLogByKey(key){
   logEditingKey = key;
   const cur = (state.logs || {})[key] || '';
-  let h = '<div class="sheet-title"><b>改这条日志</b><button class="x" data-act="closeSheet">✕</button></div>';
+  let h = '<div class="sheet-title"><b>改这条空档记录</b><button class="x" data-act="closeSheet">✕</button></div>';
   h += '<textarea id="logKeyText" style="width:100%;box-sizing:border-box;height:120px;padding:12px;border-radius:14px;' +
        'border:1px solid var(--line);font-size:14.5px;font-family:inherit;color:var(--ink);background:var(--white);line-height:1.6">' +
        esc(cur) + '</textarea>';
@@ -8204,20 +8366,20 @@ function viewMe(sit, card){
   const logCount = Object.keys(state.logs || {}).length;
   let h = '';
 
-  // 我的日志：放学前后的长任务写在这里，自己加、自己改
-  h += '<div class="sec-title"><b>我的日志</b><span>长任务写这儿，点一条就能改</span></div>';
+  // 待办任务：要做的事写在这里，自己加、自己改
+  h += '<div class="sec-title"><b>待办任务</b><span>要做的事写这儿，点一条就能改</span></div>';
   h += '<div class="card" style="padding:4px 0">';
   if (!state.tasks.length) {
-    h += '<div style="padding:14px;font-size:13px;color:var(--gray)">还没有，点下面加一条。<br>比如：做数据结构作业 90 分钟、背四级单词 30 分钟。</div>';
+    h += '<div style="padding:14px;font-size:13px;color:var(--gray)">还没有待办，点下面加一条。<br>比如：做数据结构作业 90 分钟、背四级单词 30 分钟。</div>';
   }
   state.tasks.forEach((t, i) => {
     const sched = taskScheduleText(t);
-    const sub = [t.tag || '', sched, t.need === 'quiet' ? '要能坐' : ''].filter(Boolean).join(' · ');
+    const sub = [t.tag || '', sched].filter(Boolean).join(' · ');
     h += '<div class="taskrow" data-act="taskEdit" data-i="' + i + '">' +
          '<div class="tn">' + esc(t.name) + '<small>' + esc(sub) + '</small></div>' +
          '<div class="tm">' + t.m + '′</div></div>';
   });
-  h += '<div style="padding:10px 14px 14px"><button class="btn btn-ghost" data-act="taskAdd" style="width:100%;padding:10px">＋ 加一条</button></div>';
+  h += '<div style="padding:10px 14px 14px"><button class="btn btn-ghost" data-act="taskAdd" style="width:100%;padding:10px">＋ 加个待办</button></div>';
   h += '</div>';
 
   h += '<div class="sec-title"><b>设置</b></div><div class="card">';
@@ -8270,9 +8432,7 @@ function viewMe(sit, card){
            '<button class="chip ' + (lead === m ? 'on' : 'off') + '" data-act="setLead" data-v="' + m + '">' + m + ' 分钟</button>'
          ).join('') + '</div>';
   }
-  h += '<div class="setrow"><div class="l">日志提醒<small>到日志开始时间弹通知；日志编辑器里设了起止时间才提醒</small></div>' +
-       '<button class="switch ' + (state.settings.notifyLogs !== false ? 'on' : '') + '" data-act="toggleKey" data-k="notifyLogs"><i></i></button></div>';
-  if (state.settings.notify || state.settings.notifyLogs !== false){
+  if (state.settings.notify){
     const np = notifyPermissionState();
     h += '<div class="aimap-note" style="margin:8px 0 2px">' + esc(np.text) + '</div>';
     if (np.canAsk){
@@ -8280,8 +8440,7 @@ function viewMe(sit, card){
     }
     if (np.granted || window.DSHNotify){
       h += '<div class="btns" style="margin-top:6px">' +
-           '<button class="btn btn-ghost" data-act="notifyTest" style="padding:8px 12px;font-size:12px">测试课前通知</button>' +
-           '<button class="btn btn-ghost" data-act="notifyLogTest" style="padding:8px 12px;font-size:12px">测试日志通知</button></div>';
+           '<button class="btn btn-ghost" data-act="notifyTest" style="padding:8px 12px;font-size:12px">测试课前通知</button></div>';
     }
   }
 
@@ -8372,13 +8531,13 @@ function viewMe(sit, card){
   h += '<div class="setrow"><div class="l">学期结束日期<small>也可以直接选最后一天，自动倒推周数</small></div>' +
        '<input class="sel" type="date" value="' + termEndISO() + '" onchange="setSetting(\'termEnd\', this.value)"></div>';
   h += '<div class="aimap-note" style="margin:-4px 0 8px">国内多数高校一学期 18 周左右：16 周教学 + 2 周考试。也有 20 周、22 周的，按你们校历来。</div>';
-  h += '<div class="setrow"><div class="l">我的日志<small>' + logCount + ' 条 · 记下每段空档干了什么</small></div>' +
+  h += '<div class="setrow"><div class="l">空档记录<small>' + logCount + ' 条 · 记下每段空档干了什么</small></div>' +
        '<button class="btn btn-ghost" data-act="logsOpen" style="padding:8px 12px;font-size:12px">查看</button></div>';
   h += '<div class="setrow"><div class="l">课堂笔记<small>' + noteCount + ' 条 · 按学科记</small></div>' +
        '<button class="btn btn-ghost" data-act="tab" data-v="notes" style="padding:8px 12px;font-size:12px">打开</button></div>';
   h += '<div class="setrow"><div class="l">调试时间<small>手动拨时间、切周次，平时不用点</small></div>' +
        '<button class="btn btn-ghost" data-act="time" style="padding:8px 12px;font-size:12px">打开</button></div>';
-  h += '<div class="setrow"><div class="l">作息时间<small>第 1–' + periodsNow().length + ' 节几点开始、几点结束；可加减下午课数量</small></div>' +
+  h += '<div class="setrow"><div class="l">作息时间<small>第 1–' + periodsNow().length + ' 节几点开始、几点结束；上午 / 下午 / 晚上的节数都能加减</small></div>' +
        '<button class="btn btn-ghost" data-act="periodsOpen" style="padding:8px 12px;font-size:12px">改</button></div>';  h += '<div class="setrow"><div class="l">允许「发呆」选项<small>关掉就没有那个按钮</small></div>' +
        '<button class="switch ' + (state.settings.allowIdle ? 'on' : '') + '" data-act="idleSwitch"><i></i></button></div>';
   h += '</div>';
@@ -8651,32 +8810,34 @@ let taskDraft = null;
 function taskScheduleText(t){
   const from = Number(t.dayFrom) || 1, to = Number(t.dayTo) || 7;
   const dayTxt = from === to ? WEEK_CN[from] : (WEEK_CN[from] + '–' + WEEK_CN[to]);
-  const timeTxt = (t.start != null && t.end != null) ? (hhmm(t.start) + '–' + hhmm(t.end)) : '';
   const dateTxt = t.date ? ('日期 ' + String(t.date).slice(5)) : '';
-  return [dateTxt, dayTxt, timeTxt].filter(Boolean).join(' · ');
+  return [dateTxt, dayTxt].filter(Boolean).join(' · ');
 }
 
 function renderTaskSheet(){
   const d = taskDraft;
   const from = Number(d.dayFrom) || 1, to = Number(d.dayTo) || 7;
-  const hasTime = d.start != null || d.end != null;
-  let h = '<div class="sheet-title"><b>' + (d.i == null ? '加一条日志' : '改这条日志') + '</b>' +
+  let h = '<div class="sheet-title"><b>' + (d.i == null ? '加一条待办' : '改这条待办') + '</b>' +
           '<button class="x" data-act="closeSheet">✕</button></div>';
   h += '<input id="tName" class="log-name-input" placeholder="要做什么？" value="' + esc(d.name) + '">';
+
+  h += '<div class="log-edit-label">时长</div>';
+  h += '<div class="presets">' +
+       [15,30,45,60,90,120].map(m => '<button data-act="taskMin" data-v="' + m + '"' +
+         (d.m === m ? ' style="background:var(--acc);color:var(--paper);border-color:var(--acc)"' : '') + '>' + m + '′</button>').join('') +
+       '</div>';
+  h += '<div style="display:flex;align-items:center;gap:8px;margin-top:10px">' +
+       '<input id="tMin" type="number" min="1" max="600" step="1" value="' + d.m + '" ' +
+       'style="width:86px;padding:9px 10px;border-radius:11px;border:1px solid var(--line);' +
+       'background:var(--white);font-size:14px;font-family:inherit;text-align:center;color:var(--ink)">' +
+       '<span style="font-size:12px;color:var(--gray)">分钟</span>' +
+       '<span class="log-hint" style="margin:0">大概要花多久，只显示在任务右侧。</span></div>';
 
   h += '<div class="log-edit-label">日期</div>';
   h += '<div class="log-date-row"><input id="tDate" type="date" value="' + esc(d.date || '') + '">' +
        '<span class="log-hint" style="margin:0;white-space:nowrap">留空＝按重复规则</span></div>';
 
-  h += '<div class="log-edit-label">时间</div>';
-  h += '<div class="log-time-row">' +
-       '<label class="log-time-field">开始<input id="tStart" type="time" value="' + (d.start != null ? hhmm(d.start) : '') + '"></label>' +
-       '<span class="log-time-sep">到</span>' +
-       '<label class="log-time-field">结束<input id="tEnd" type="time" value="' + (d.end != null ? hhmm(d.end) : '') + '"></label>' +
-       '</div>';
-  h += '<div class="log-hint">不填时间就只记一笔，不提醒。填了开始时间后，到点会发提醒。</div>';
-
-  h += '<div class="log-advanced"><details' + (d.date ? '' : '') + '><summary>重复与时长</summary>' +
+  h += '<div class="log-advanced"><details' + (d.date ? '' : '') + '><summary>重复（每周）</summary>' +
        '<div class="log-repeat-row"><span>每周</span>' +
        '<select id="tDayFrom">' + WEEK_CN.slice(1).map((x, i) =>
          '<option value="' + (i + 1) + '"' + (from === i + 1 ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
@@ -8684,18 +8845,7 @@ function renderTaskSheet(){
        '<select id="tDayTo">' + WEEK_CN.slice(1).map((x, i) =>
          '<option value="' + (i + 1) + '"' + (to === i + 1 ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
        '</div>' +
-       '<div class="log-hint">没有填日期时，按这个每周范围生效。</div>' +
-       '<div class="log-duration" id="taskDuration"' + (hasTime ? ' style="display:none"' : '') + '>' +
-       '<div class="log-edit-label">预计时长（不填时间时使用）</div>' +
-       '<div class="presets">' +
-       [15,30,45,60,90,120].map(m => '<button data-act="taskMin" data-v="' + m + '"' +
-         (d.m === m ? ' style="background:var(--acc);color:var(--paper);border-color:var(--acc)"' : '') + '>' + m + '′</button>').join('') +
-       '</div>' +
-       '<div style="display:flex;align-items:center;gap:8px;margin-top:10px">' +
-       '<input id="tMin" type="number" min="1" max="600" step="1" value="' + d.m + '" ' +
-       'style="width:80px;padding:9px 10px;border-radius:11px;border:1px solid var(--line);' +
-       'background:var(--white);font-size:14px;font-family:inherit;text-align:center;color:var(--ink)">' +
-       '<span style="font-size:12px;color:var(--gray)">分钟</span></div></div>' +
+       '<div class="log-hint">没有填日期时，按这个每周范围生效；填了日期就只看那一天。</div>' +
        '</details></div>';
 
   h += '<div class="log-edit-label">分类</div>';
@@ -8715,11 +8865,9 @@ function renderTaskSheet(){
 }
 
 function openTaskSheet(i){
-  const t = (i == null) ? {name:'', m:60, tag:'长期', start:null, end:null, date:'', dayFrom:1, dayTo:7} : state.tasks[i];
+  const t = (i == null) ? {name:'', m:60, tag:'长期', date:'', dayFrom:1, dayTo:7} : state.tasks[i];
   if (!t) return;
   taskDraft = {i:i, name:t.name, m:t.m, tag:t.tag || '学习',
-               start: (t.start != null ? t.start : null),
-               end: (t.end != null ? t.end : null),
                date: t.date || '',
                dayFrom: t.dayFrom || 1,
                dayTo: t.dayTo || 7};
@@ -8727,22 +8875,19 @@ function openTaskSheet(i){
   showSheet();
   const inp = document.getElementById('tName');
   if (inp) { inp.focus(); inp.addEventListener('input', () => { taskDraft.name = inp.value; }); }
-  // 时间 / 日期 / 周几先记进草稿，切换分类等重绘时不会丢
-  const syncTaskDuration = () => {
-    const box = document.getElementById('taskDuration');
-    if (box) box.style.display = (taskDraft.start != null || taskDraft.end != null) ? 'none' : '';
-  };
-  const sEl = document.getElementById('tStart');
-  if (sEl) sEl.addEventListener('input', () => { taskDraft.start = sEl.value ? parseHM(sEl.value) : null; syncTaskDuration(); });
-  const eEl = document.getElementById('tEnd');
-  if (eEl) eEl.addEventListener('input', () => { taskDraft.end = eEl.value ? parseHM(eEl.value) : null; syncTaskDuration(); });
+  // 时长 / 日期 / 周几先记进草稿，切换分类等重绘时不会丢
+  const minEl = document.getElementById('tMin');
+  if (minEl) minEl.addEventListener('input', () => {
+    taskDraft.m = Math.max(1, Math.min(600, Number(minEl.value) || 1));
+    // 手填时长后，取消上方预设的选中高亮，避免显示成另一个值
+    document.querySelectorAll('#sheet [data-act="taskMin"]').forEach(b => { b.style.background = ''; b.style.color = ''; b.style.borderColor = ''; });
+  });
   const dEl = document.getElementById('tDate');
   if (dEl) dEl.addEventListener('input', () => { taskDraft.date = dEl.value || ''; });
   const dfEl = document.getElementById('tDayFrom');
   if (dfEl) dfEl.addEventListener('change', () => { taskDraft.dayFrom = Number(dfEl.value) || 1; });
   const dtEl = document.getElementById('tDayTo');
   if (dtEl) dtEl.addEventListener('change', () => { taskDraft.dayTo = Number(dtEl.value) || 7; });
-  syncTaskDuration();
 }
 
 function saveTaskDraft(){
@@ -8752,17 +8897,7 @@ function saveTaskDraft(){
   if (!name) { toast('给它起个名字'); return; }
   const kind = TASK_KINDS.find(k => k[0] === taskDraft.tag) || TASK_KINDS[0];
   const minEl = document.getElementById('tMin');
-  let mins = Math.max(1, Math.min(600, Number(minEl && minEl.value) || taskDraft.m));
-  // 起止时间填了就用它算时长；只填一个就提示
-  const sEl = document.getElementById('tStart');
-  const eEl = document.getElementById('tEnd');
-  const start = sEl && sEl.value ? parseHM(sEl.value) : null;
-  const end = eEl && eEl.value ? parseHM(eEl.value) : null;
-  if ((start != null) !== (end != null)){ toast('开始和结束时间要都填，或者都留空'); return; }
-  if (start != null && end != null){
-    if (end <= start){ toast('结束时间要晚于开始时间'); return; }
-    mins = end - start;
-  }
+  const mins = Math.max(1, Math.min(600, Number(minEl && minEl.value) || Number(taskDraft.m) || 1));
   const dateEl = document.getElementById('tDate');
   const date = dateEl ? String(dateEl.value || '') : '';
   const dfEl = document.getElementById('tDayFrom');
@@ -8771,7 +8906,7 @@ function saveTaskDraft(){
   let dayTo = Number(dtEl && dtEl.value) || 7;
   if (dayFrom > dayTo){ const tmp = dayFrom; dayFrom = dayTo; dayTo = tmp; }
   const item = {id:'t' + Date.now(), name:name, m:mins, tag:kind[0], need:kind[1], c:kind[2],
-                start:start, end:end, date:date, dayFrom:dayFrom, dayTo:dayTo};
+                start:null, end:null, date:date, dayFrom:dayFrom, dayTo:dayTo};
   if (taskDraft.i == null) state.tasks.push(item);
   else state.tasks[taskDraft.i] = Object.assign({}, state.tasks[taskDraft.i], item, {id: state.tasks[taskDraft.i].id || item.id});
   closeSheet();
@@ -9906,32 +10041,42 @@ async function onAction(act, el, e){
   if (act === 'periodsOpen'){ openPeriodsSheet(); return; }
   if (act === 'periodsSave'){ savePeriods(); return; }
   if (act === 'periodsReset'){ resetPeriods(); return; }
-  if (act === 'periodAfternoon'){
+  if (act === 'periodCount'){
     if (!periodDraft) periodDraft = periodsNow().map(p => p.slice());
-    const ps = readPeriodInputs();
-    const oldN = periodAfternoonCount(ps);
+    if (!periodDraftCounts) periodDraftCounts = inferPeriodCounts(periodDraft);
+    let ps = readPeriodInputs();
+    let counts = Object.assign({}, periodDraftCounts);
+    const seg = ['morning','afternoon','evening'].includes(el.dataset.seg) ? el.dataset.seg : 'afternoon';
     const delta = Number(el.dataset.d) || 0;
-    const newN = Math.max(1, Math.min(7, oldN + delta));
-    if (newN === oldN) return;
+    const old = Object.assign({}, counts);
+    const newN = Math.max(1, Math.min(8, counts[seg] + delta));
+    if (newN === counts[seg]) return;
+    if (delta > 0 && ps.length >= 16){ toast('一天最多 16 节'); return; }
+    const start = seg === 'morning' ? 0 : (seg === 'afternoon' ? counts.morning : counts.morning + counts.afternoon);
+    const end = start + counts[seg];
     if (delta > 0){
-      const last = ps[4 + oldN - 1];
+      const last = ps[end - 1];
       const ns = last[1] + 15, ne = ns + 45;
-      const eveIdx = ps.length - 3;
-      if (ne > ps[eveIdx][0]){
-        const shift = ne + 15 - ps[eveIdx][0];
-        for (let k = eveIdx; k < ps.length; k++) ps[k] = [ps[k][0] + shift, ps[k][1] + shift];
+      if (end < ps.length && ne > ps[end][0]){
+        const shift = ne + 15 - ps[end][0];
+        for (let k = end; k < ps.length; k++) ps[k] = [ps[k][0] + shift, ps[k][1] + shift];
       }
-      ps.splice(4 + oldN, 0, [ns, ne]);
+      ps.splice(end, 0, [ns, ne]);
+      counts[seg] = newN;
     } else {
-      ps.splice(4 + oldN - 1, 1);
+      ps.splice(end - 1, 1);
+      counts[seg] = newN;
     }
     periodDraft = ps;
-    if (state.settings.dayParts && state.settings.dayParts.eveGap != null &&
-        Number(state.settings.dayParts.eveGap) === 3 + oldN){
-      state.settings.dayParts.eveGap = 3 + newN;
+    periodDraftCounts = counts;
+    if (state.settings.dayParts){
+      const dp = state.settings.dayParts;
+      if (dp.noonGap != null && Number(dp.noonGap) === old.morning - 1) dp.noonGap = counts.morning - 1;
+      if (dp.eveGap != null && Number(dp.eveGap) === old.morning + old.afternoon - 1) dp.eveGap = counts.morning + counts.afternoon - 1;
     }
     renderPeriodTable(periodHeadHtml || '<div class="sheet-title"><b>作息时间</b><button class="x" data-act="closeSheet">✕</button></div>');
-    toast(delta > 0 ? ('下午加到 ' + newN + ' 节，时间还能继续改') : ('下午减到 ' + newN + ' 节'));
+    const nm = {morning:'上午', afternoon:'下午', evening:'晚上'}[seg] || '下午';
+    toast(delta > 0 ? ('加了一节' + nm + '课，时间还能继续改') : ('减了一节' + nm + '课'));
     return;
   }
   if (act === 'ttOpen'){ openTimetableSheet(); return; }
@@ -10162,21 +10307,29 @@ async function onAction(act, el, e){
       render(); openSubjectManage(); toast('删掉了');
     }); return; }
   if (act === 'noteDelImg'){ noteDraft.imgs.splice(+el.dataset.i, 1); renderNoteSheet(); return; }
-  if (act === 'noteAi'){ openNoteAi(el.dataset.id); return; }
-  if (act === 'noteAiDirect'){ noteAiDirect(el.dataset.id); return; }
-  if (act === 'noteAiPrompt'){ copyText(noteAiPromptText); toast('提示词复制好了，去发给 AI 吧'); return; }
-  if (act === 'noteAiInsert'){
-    const f = findNote(el.dataset.id);
-    if (!f){ toast('这条笔记没了'); return; }
-    const ta = document.getElementById('noteAiIn');
-    const got = ta ? String(ta.value || '').trim() : '';
-    if (!got){ toast('先把 AI 的总结粘进来'); return; }
-    f.note.txt = String(f.note.txt || '').trim() + (String(f.note.txt || '').trim() ? '\n\n' : '') + '【AI 总结】\n' + got;
-    f.note.ts = Date.now();
-    save();
-    closeSheet();
-    openNoteView(el.dataset.id);
-    toast('已写进笔记');
+  if (act === 'noteImgEdit'){
+    const f = findNote(noteViewing && noteViewing.id);
+    const i = Number(el.dataset.i);
+    if (!f || !f.note.imgs || !f.note.imgs[i]) return;
+    openImagePrep(f.note.imgs[i], '笔记图片').then(data => {
+      if (!data) return;
+      f.note.imgs[i] = data;
+      f.note.ts = Date.now();
+      save();
+      renderNoteView();
+      toast('图片改好了');
+    });
+    return;
+  }
+  if (act === 'noteDraftImgEdit'){
+    const i = Number(el.dataset.i);
+    if (!noteDraft || !noteDraft.imgs || !noteDraft.imgs[i]) return;
+    openImagePrep(noteDraft.imgs[i], '笔记图片').then(data => {
+      if (!data) return;
+      noteDraft.imgs[i] = data;
+      renderNoteSheet();
+      toast('图片改好了，记得点「存下」');
+    });
     return;
   }
   if (act === 'noteCopy'){ copyText(noteToText(el.dataset.id)); return; }
@@ -10458,6 +10611,13 @@ async function onAction(act, el, e){
   if (act === 'clockClose'){ closeClock(); return; }
   if (act === 'clockOrient'){ clockOrientCycle(); return; }
   if (act === 'clockDark'){ clockDarkToggle(); return; }
+  if (act === 'clockTheme'){
+    state.settings.theme = el.dataset.v || 'orange';
+    applyTheme(); save();
+    renderClockThemes(); applyClockOrient();
+    toast('时钟主题：' + themeOf().name);
+    return;
+  }
   if (act === 'clockDarkSwitch'){
     state.settings.clockDark = state.settings.clockDark !== true;
     save(); applyClockOrient(); render();
@@ -10619,7 +10779,7 @@ function notifyPermissionState(){
         enabled = v === true || v === 'true';
       } catch (e){}
       return enabled
-        ? {text:'鸿蒙系统通知已开启：课前提醒、日志提醒和测试通知都会弹到通知栏。', canAsk:false, granted:true}
+        ? {text:'鸿蒙系统通知已开启：课前提醒和测试通知都会弹到通知栏。', canAsk:false, granted:true}
         : {text:'鸿蒙系统通知还没开启：点下面按钮授权后，提醒可以弹到通知栏（App 需要开着）。', canAsk:true, granted:false};
     }
     if (!('Notification' in window)){
