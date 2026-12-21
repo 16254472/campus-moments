@@ -8265,7 +8265,7 @@ function renderNoteView(){
       '</div>';
   }
 
-  h += '<div class="nv-tip">正文可以直接改，改完自动存。' + (n.imgs && n.imgs.length ? '图片可左右滑动切换，点图上的 ✎ 可裁剪 / 马克笔 / 涂鸦。' : '') + '</div>';
+  h += '<div class="nv-tip">正文可以直接改，改完自动存。' + (n.imgs && n.imgs.length ? '图片可左右滑动切换，点图上的 ✎ 可裁剪 / 马克笔 / 涂鸦 / 橡皮。' : '') + '</div>';
   h += '<div class="btns" style="margin-top:14px">' +
        '<button class="btn btn-primary" data-act="noteEdit" data-id="' + n.id + '">编辑</button>' +
        '<button class="btn btn-ghost" data-act="noteCopy" data-id="' + n.id + '">复制</button>' +
@@ -10844,7 +10844,9 @@ async function onAction(act, el, e){
   if (act === 'taskSave'){ saveTaskDraft(); return; }
   if (act === 'taskDel'){ deleteTaskDraft(); return; }
   const sit = situation(state.day, state.nowMin);
-  const card = sit.gap ? buildCard(sit.gap, state.nowMin, sit.pos, state.settings, state.alt,
+  // 只有开了地图功能且有地图时才需要算空档推荐卡；否则（尤其校园基础版）
+  // 在空档中点击时钟等后面的动作会因 buildCard 无地图数据而报错。
+  const card = (mapFeatureOn() && sit.gap && hasMap()) ? buildCard(sit.gap, state.nowMin, sit.pos, state.settings, state.alt,
                                    earlyPadFor(state.day, sit.gap.next, state.settings)) : null;
 
   if (act === 'tab'){ state.tab = el.dataset.v; state.alt = 0; render(); return; }
@@ -11499,7 +11501,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 <div class="card">
     <p><span class="badge">校园基础版</span></p>
     <p><strong>应用名称：</strong>拾尽校园事（包名：com.campusmoments.app）</p>
-    <p><strong>版本：</strong>v1.00.0（versionCode 13614）</p>
+    <p><strong>版本：</strong>v1.00.0（versionCode 13615）</p>
     <p><strong>开发者：</strong>拾尽校园事开发者</p>
     <p><strong>联系方式：</strong><a href="mailto:yatuoli520@outlook.com">yatuoli520@outlook.com</a></p>
   </div>
